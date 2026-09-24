@@ -1,0 +1,30 @@
+# FlowOps .gitignore
+
+# ===== BACKEND (Spring Boot / Maven) =====
+backend/target/
+backend/.mvn/wrapper/maven-wrapper.jar
+backend/*.class
+backend/*.jar
+backend/*.war
+backend/src/main/resources/application-local.properties
+
+# ===== FRONTEND (Vite / Node) =====
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+frontend/.env.*.local
+
+# ===== SECRETS - NEVER COMMIT THESE =====
+*.env
+.env
+.env.local
+application-local.properties
+
+# ===== IDE / OS =====
+.idea/
+*.iml
+.vscode/settings.json
+.DS_Store
+Thumbs.db
+*.log

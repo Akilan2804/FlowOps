@@ -1,0 +1,34 @@
+package com.flowops.controller;
+
+import com.flowops.dto.ActivityLogDto;
+import com.flowops.security.UserPrincipal;
+import com.flowops.service.ActivityLogService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/activity")
+@RequiredArgsConstructor
+public class ActivityLogController {
+
+    private final ActivityLogService activityLogService;
+
+    @GetMapping
+    public ResponseEntity<List<ActivityLogDto>> getRecentActivity(@AuthenticationPrincipal UserPrincipal userPrincipal) {
+        List<ActivityLogDto> logs = activityLogService.getRecentOrgActivity(userPrincipal.getOrgId());
+        return ResponseEntity.ok(logs);
+    }
+
+    @GetMapping("/entity/{type}/{id}")
+    public ResponseEntity<List<ActivityLogDto>> getEntityActivity(
+            @PathVariable String type,
+            @PathVariable UUID id) {
+        List<ActivityLogDto> logs = activityLogService.getEntityActivity(type, id);
+        return ResponseEntity.ok(logs);
+    }
+}

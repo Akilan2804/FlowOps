@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Run FlowOps Backend (Local)",
+      "request": "launch",
+      "mainClass": "com.flowops.FlowOpsApplication",
+      "projectName": "flowops-backend",
+      "vmArgs": "-Dspring.profiles.active=local"
+    }
+  ]
+}

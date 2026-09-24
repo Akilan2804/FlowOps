@@ -1,0 +1,120 @@
+package com.flowops.controller;
+
+import com.flowops.dto.*;
+import com.flowops.entity.Task;
+import com.flowops.entity.User;
+import com.flowops.repository.UserRepository;
+import com.flowops.security.UserPrincipal;
+import com.flowops.service.TaskService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/tasks")
+@RequiredArgsConstructor
+public class TaskController {
+
+    private final TaskService taskService;
+    private final UserRepository userRepository;
+
+    @GetMapping
+    public ResponseEntity<Page<TaskDto>> getTasks(
+            @AuthenticationPrincipal UserPrincipal userPrincipal,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) UUID projectId,
+            @RequestParam(required = false) Task.TaskStatus status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        User currentUser = userRepository.findById(userPrincipal.getId())
+                .orElseThrow(() -> new com.flowops.exception.ResourceNotFoundException("User not found"));
+        Page<TaskDto> tasks = taskService.getTasks(userPrincipal.getOrgId(), currentUser, search, projectId, status, page, size);
+        return ResponseEntity.ok(tasks);
+    }
+
+    @GetMapping("/project/{projectId}")
+    public ResponseEntity<List<TaskDto>> getTasksByProject(@PathVariable UUID projectId) {
+        List<TaskDto> tasks = taskService.getTasksByProjectId(projectId);
+        return ResponseEntity.ok(tasks);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<TaskDto> getTaskById(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal UserPrincipal userPrincipal) {
+        TaskDto task = taskService.getTaskById(id, userPrincipal.getOrgId());
+        return ResponseEntity.ok(task);
+    }
+
+    @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    public ResponseEntity<TaskDto> createTask(
+            @Valid @RequestBody CreateTaskRequest request,
+            @AuthenticationPrincipal UserPrincipal userPrincipal) {
+        User currentUser = userRepository.findById(userPrincipal.getId())
+                .orElseThrow(() -> new com.flowops.exception.ResourceNotFoundException("User not found"));
+        TaskDto task = taskService.createTask(request, userPrincipal.getOrgId(), currentUser);
+        return ResponseEntity.ok(task);
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    public ResponseEntity<TaskDto> updateTask(
+            @PathVariable UUID id,
+            @RequestBody UpdateTaskRequest request,
+            @AuthenticationPrincipal UserPrincipal userPrincipal) {
+        User currentUser = userRepository.findById(userPrincipal.getId())
+                .orElseThrow(() -> new com.flowops.exception.ResourceNotFoundException("User not found"));
+        TaskDto task = taskService.updateTask(id, request, userPrincipal.getOrgId(), currentUser);
+        return ResponseEntity.ok(task);
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<TaskDto> updateTaskStatus(
+            @PathVariable UUID id,
+            @RequestBody Map<String, String> statusBody,
+            @AuthenticationPrincipal UserPrincipal userPrincipal) {
+        User currentUser = userRepository.findById(userPrincipal.getId())
+                .orElseThrow(() -> new com.flowops.exception.ResourceNotFoundException("User not found"));
+        Task.TaskStatus status = Task.TaskStatus.valueOf(statusBody.get("status"));
+        TaskDto task = taskService.updateTaskStatus(id, status, userPrincipal.getOrgId(), currentUser);
+        return ResponseEntity.ok(task);
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    public ResponseEntity<Void> deleteTask(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal UserPrincipal userPrincipal) {
+        User currentUser = userRepository.findById(userPrincipal.getId())
+                .orElseThrow(() -> new com.flowops.exception.ResourceNotFoundException("User not found"));
+        taskService.deleteTask(id, userPrincipal.getOrgId(), currentUser);
+        return ResponseEntity.noContent().build();
+    }
+
+    // Task Comments
+    @GetMapping("/{id}/comments")
+    public ResponseEntity<List<CommentDto>> getTaskComments(@PathVariable UUID id) {
+        List<CommentDto> comments = taskService.getTaskComments(id);
+        return ResponseEntity.ok(comments);
+    }
+
+    @PostMapping("/{id}/comments")
+    public ResponseEntity<CommentDto> addComment(
+            @PathVariable UUID id,
+            @Valid @RequestBody CreateCommentRequest request,
+            @AuthenticationPrincipal UserPrincipal userPrincipal) {
+        User currentUser = userRepository.findById(userPrincipal.getId())
+                .orElseThrow(() -> new com.flowops.exception.ResourceNotFoundException("User not found"));
+        CommentDto comment = taskService.addComment(id, request, currentUser);
+        return ResponseEntity.ok(comment);
+    }
+}
