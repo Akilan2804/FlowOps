@@ -10,7 +10,7 @@ export const LoginPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { signInWithGoogle, signInWithEmail } = useAuth();
+  const { signInWithGoogle, signInWithPassword } = useAuth();
   const navigate = useNavigate();
 
   const handleGoogleSignIn = async () => {
@@ -24,16 +24,16 @@ export const LoginPage: React.FC = () => {
     }
   };
 
-  const handleEmailSignIn = async (e: React.FormEvent) => {
+  const handlePasswordSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email) return;
+    if (!email || !password) return;
     try {
       setLoading(true);
       setError(null);
-      await signInWithEmail(email);
-      alert('Magic sign-in link sent to your email!');
+      await signInWithPassword(email, password);
+      // Let AuthContext handle redirect via onAuthStateChange
     } catch (err: any) {
-      setError(err.message || 'Failed to send sign-in link');
+      setError(err.message || 'Failed to sign in. Please check your credentials.');
     } finally {
       setLoading(false);
     }
@@ -97,7 +97,7 @@ export const LoginPage: React.FC = () => {
             </div>
           </div>
 
-          <form onSubmit={handleEmailSignIn} className="space-y-4">
+          <form onSubmit={handlePasswordSignIn} className="space-y-4">
             <Input
               label="Email address"
               type="email"
@@ -107,9 +107,19 @@ export const LoginPage: React.FC = () => {
               icon={<Mail className="w-4 h-4" />}
               required
             />
+            
+            <Input
+              label="Password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              icon={<Lock className="w-4 h-4" />}
+              required
+            />
 
             <Button type="submit" className="w-full" isLoading={loading}>
-              Sign in with Magic Link
+              Sign in with Password
             </Button>
           </form>
         </div>
