@@ -31,7 +31,7 @@ export const LoginPage: React.FC = () => {
       setLoading(true);
       setError(null);
       await signInWithPassword(email, password);
-      // Let AuthContext handle redirect via onAuthStateChange
+      navigate('/');
     } catch (err: any) {
       setError(err.message || 'Failed to sign in. Please check your credentials.');
     } finally {
