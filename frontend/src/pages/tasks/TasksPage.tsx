@@ -10,7 +10,10 @@ import { Badge } from '../../components/ui/Badge';
 import { Spinner } from '../../components/ui/Spinner';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { TaskDetailsDrawer } from '../../components/tasks/TaskDetailsDrawer';
-import { Plus, Search, CheckSquare, Clock, Calendar, MessageSquare, Paperclip } from 'lucide-react';
+import { KanbanBoard } from '../../components/tasks/KanbanBoard';
+import { Plus, Search, Calendar, MessageSquare, LayoutGrid, List } from 'lucide-react';
+
+type ViewMode = 'list' | 'kanban';
 
 export const TasksPage: React.FC = () => {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -19,6 +22,7 @@ export const TasksPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [viewMode, setViewMode] = useState<ViewMode>('kanban');
 
   // Drawer
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
@@ -119,41 +123,80 @@ export const TasksPage: React.FC = () => {
           <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Task Management</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">Manage, assign, and execute organizational tasks</p>
         </div>
-        <Button icon={<Plus className="w-4 h-4" />} onClick={() => { resetForm(); setIsModalOpen(true); }}>
-          Create Task
-        </Button>
+        <div className="flex items-center gap-3">
+          {/* View Toggle */}
+          <div className="flex items-center bg-slate-100 dark:bg-slate-800 rounded-lg p-1 gap-1">
+            <button
+              onClick={() => setViewMode('kanban')}
+              className={`p-2 rounded-md transition-all ${viewMode === 'kanban' ? 'bg-white dark:bg-slate-700 shadow text-brand-600' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}
+              title="Kanban view"
+            >
+              <LayoutGrid className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => setViewMode('list')}
+              className={`p-2 rounded-md transition-all ${viewMode === 'list' ? 'bg-white dark:bg-slate-700 shadow text-brand-600' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}
+              title="List view"
+            >
+              <List className="w-4 h-4" />
+            </button>
+          </div>
+          <Button icon={<Plus className="w-4 h-4" />} onClick={() => { resetForm(); setIsModalOpen(true); }}>
+            Create Task
+          </Button>
+        </div>
       </div>
 
-      {/* Filters */}
-      <Card className="p-4">
-        <div className="flex flex-col sm:flex-row gap-4">
-          <div className="flex-1">
-            <Input
-              placeholder="Search tasks..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              icon={<Search className="w-4 h-4" />}
-            />
+      {/* Filters - only show for list view */}
+      {viewMode === 'list' && (
+        <Card className="p-4">
+          <div className="flex flex-col sm:flex-row gap-4">
+            <div className="flex-1">
+              <Input
+                placeholder="Search tasks..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                icon={<Search className="w-4 h-4" />}
+              />
+            </div>
+            <div className="w-full sm:w-48">
+              <Select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                options={[
+                  { value: '', label: 'All Statuses' },
+                  { value: 'TODO', label: 'To Do' },
+                  { value: 'IN_PROGRESS', label: 'In Progress' },
+                  { value: 'IN_REVIEW', label: 'In Review' },
+                  { value: 'COMPLETED', label: 'Completed' },
+                ]}
+              />
+            </div>
           </div>
-          <div className="w-full sm:w-48">
-            <Select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              options={[
-                { value: '', label: 'All Statuses' },
-                { value: 'TODO', label: 'To Do' },
-                { value: 'IN_PROGRESS', label: 'In Progress' },
-                { value: 'IN_REVIEW', label: 'In Review' },
-                { value: 'COMPLETED', label: 'Completed' },
-              ]}
-            />
-          </div>
-        </div>
-      </Card>
+        </Card>
+      )}
 
-      {/* Task List */}
+      {/* Search bar for kanban */}
+      {viewMode === 'kanban' && (
+        <div className="max-w-sm">
+          <Input
+            placeholder="Search tasks..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            icon={<Search className="w-4 h-4" />}
+          />
+        </div>
+      )}
+
+      {/* Content */}
       {loading ? (
         <Spinner size="lg" />
+      ) : viewMode === 'kanban' ? (
+        <KanbanBoard
+          tasks={filteredTasks}
+          onTaskClick={openDrawer}
+          onTaskUpdated={loadData}
+        />
       ) : filteredTasks.length === 0 ? (
         <EmptyState
           title="No tasks found"
