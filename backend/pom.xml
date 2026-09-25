@@ -18,7 +18,7 @@
     <description>FlowOps B2B SaaS Backend API</description>
 
     <properties>
-        <java.version>25</java.version>
+        <java.version>17</java.version>
         <maven.compiler.release>${java.version}</maven.compiler.release>
         <jjwt.version>0.12.5</jjwt.version>
     </properties>
