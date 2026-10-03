@@ -399,7 +399,7 @@ export const DashboardPage: React.FC = () => {
               className="flex-1 h-9 px-4 rounded-full border border-slate-200/90 bg-slate-100 hover:bg-slate-200 text-slate-900 flex items-center justify-center gap-2 text-[11.5px] font-bold transition-all whitespace-nowrap cursor-pointer"
               title="Download Monthly Report CSV"
             >
-              Download Report <Download className="w-3.5 h-3.5 shrink-0 text-slate-800" />
+              <Download className="w-3.5 h-3.5 shrink-0 text-slate-800" /> Report
             </button>
           </div>
         </div>
