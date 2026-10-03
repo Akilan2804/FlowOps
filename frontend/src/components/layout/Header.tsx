@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Menu, Search, Plus, X, Briefcase, CheckSquare, Users, LayoutDashboard } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Menu, Search, Plus, X, Briefcase, CheckSquare, Users, LayoutDashboard, Command } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { NotificationCenter } from '../notifications/NotificationCenter';
 import { useNavigate } from 'react-router-dom';
@@ -13,6 +13,21 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
   const navigate = useNavigate();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+
+  // Shortcut Listener (Ctrl + K / Cmd + K)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault();
+        setIsSearchOpen(prev => !prev);
+      }
+      if (e.key === 'Escape') {
+        setIsSearchOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const QUICK_LINKS = [
     { label: 'Dashboard Overview', path: '/', icon: LayoutDashboard },
@@ -48,10 +63,13 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
 
           <button 
             onClick={() => setIsSearchOpen(true)}
-            className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-slate-700 shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:shadow-[0_4px_15px_rgba(0,0,0,0.05)] transition-all cursor-pointer"
-            title="Search FlowOps..."
+            className="h-10 bg-white rounded-full flex items-center gap-2 px-3 text-slate-500 shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:shadow-[0_4px_15px_rgba(0,0,0,0.05)] transition-all cursor-pointer"
+            title="Search FlowOps (Ctrl+K)"
           >
-            <Search className="w-[18px] h-[18px]" strokeWidth={2.5} />
+            <Search className="w-[18px] h-[18px] text-slate-700" strokeWidth={2.5} />
+            <span className="hidden md:inline-flex items-center gap-1 text-[11px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200">
+              <Command className="w-3 h-3" /> K
+            </span>
           </button>
 
           <div className="bg-white rounded-full shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center">
@@ -76,7 +94,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
 
       {/* Global Search Modal */}
       {isSearchOpen && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-slate-900/30 backdrop-blur-xs animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-200">
           <div className="w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
             <div className="flex items-center px-6 py-4 border-b border-slate-100 gap-3">
               <Search className="w-5 h-5 text-slate-400" />
@@ -121,7 +139,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
             </div>
 
             <div className="px-6 py-3 bg-slate-50 border-t border-slate-100 text-[11px] text-slate-400 flex justify-between items-center font-medium">
-              <span>Press ESC to exit</span>
+              <span>Press <kbd className="px-1.5 py-0.5 bg-slate-200 rounded text-slate-700 font-mono">ESC</kbd> to exit</span>
               <span>FlowOps Quick Search</span>
             </div>
           </div>
