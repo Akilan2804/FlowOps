@@ -94,8 +94,8 @@ export const ProjectsPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Projects</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">Track and manage company initiatives</p>
+          <h1 className="text-2xl font-display font-bold text-slate-900">Projects</h1>
+          <p className="text-sm text-slate-500">Track and manage company initiatives</p>
         </div>
         <Button icon={<Plus className="w-4 h-4" />} onClick={() => { resetForm(); setIsModalOpen(true); }}>
           Create Project
@@ -130,29 +130,29 @@ export const ProjectsPage: React.FC = () => {
               <div>
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <Badge variant={getStatusVariant(proj.status)}>{proj.status.replace('_', ' ')}</Badge>
-                  <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-brand-600 transition-colors" />
+                  <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-black transition-colors" />
                 </div>
 
-                <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+                <h3 className="text-lg font-bold text-slate-900 group-hover:text-slate-600 transition-colors">
                   {proj.name}
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+                <p className="text-xs text-slate-500 mt-1 line-clamp-2">
                   {proj.description || 'No description provided.'}
                 </p>
 
                 {/* Progress Bar */}
                 <div className="mt-4">
                   <div className="flex justify-between text-xs font-semibold mb-1">
-                    <span className="text-slate-600 dark:text-slate-400">Progress</span>
-                    <span className="text-brand-600 dark:text-brand-400">{proj.progress}%</span>
+                    <span className="text-slate-600">Progress</span>
+                    <span className="text-black">{proj.progress}%</span>
                   </div>
-                  <div className="w-full bg-slate-100 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
-                    <div className="bg-brand-600 h-full rounded-full transition-all" style={{ width: `${proj.progress}%` }} />
+                  <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                    <div className="bg-black h-full rounded-full transition-all" style={{ width: `${proj.progress}%` }} />
                   </div>
                 </div>
               </div>
 
-              <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
                 <span className="flex items-center gap-1">
                   <CheckSquare className="w-3.5 h-3.5" />
                   {proj.completedTasks} / {proj.activeTasks + proj.completedTasks} Tasks

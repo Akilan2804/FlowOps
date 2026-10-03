@@ -3,9 +3,28 @@ import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
 import { DashboardStats, Task } from '../../types';
 import { Spinner } from '../../components/ui/Spinner';
-import { Share2, MoreVertical, Download, Bell, Plus, CheckCircle2, Circle } from 'lucide-react';
+import { 
+  Share2, 
+  MoreVertical, 
+  Download, 
+  Bell, 
+  Plus, 
+  CheckCircle2, 
+  Circle, 
+  FileText, 
+  Target, 
+  Loader2, 
+  TrendingUp,
+  ChevronRight
+} from 'lucide-react';
 import { AreaChart, Area, ResponsiveContainer, RadialBarChart, RadialBar } from 'recharts';
 import { useNavigate } from 'react-router-dom';
+
+interface GoalItem {
+  id: string;
+  text: string;
+  completed: boolean;
+}
 
 export const DashboardPage: React.FC = () => {
   const { user } = useAuth();
@@ -13,6 +32,14 @@ export const DashboardPage: React.FC = () => {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [recentTasks, setRecentTasks] = useState<Task[]>([]);
+
+  // Interactive Month Goals State
+  const [goals, setGoals] = useState<GoalItem[]>([
+    { id: '1', text: 'Finish Phase 1 Code', completed: true },
+    { id: '2', text: 'Deploy to Render', completed: false },
+    { id: '3', text: 'Test Webhooks', completed: false },
+    { id: '4', text: 'Team Meeting', completed: false },
+  ]);
 
   useEffect(() => {
     loadDashboardData();
@@ -23,23 +50,30 @@ export const DashboardPage: React.FC = () => {
       setLoading(true);
       const [statsRes, tasksRes] = await Promise.all([
         api.get<DashboardStats>('/analytics/dashboard'),
-        api.get<{content: Task[]}>('/tasks?size=2')
+        api.get<{content: Task[]}>('/tasks?size=5')
       ]);
       setStats(statsRes.data);
       setRecentTasks(tasksRes.data.content || []);
     } catch (e) {
-      // Fallback fake data for visual aesthetics if api fails or is empty
+      // Fallback data matching screenshot design
       setStats({
-        activeProjects: 2, totalEmployees: 24, taskCompletionRate: 85,
-        totalTasks: 43, completedTasks: 28, pendingApprovals: 1, myPendingTasks: 14,
-        projectStatusDistribution: [], taskPriorityDistribution: [],
+        activeProjects: 2,
+        totalEmployees: 24,
+        taskCompletionRate: 85,
+        totalTasks: 43,
+        completedTasks: 28,
+        pendingApprovals: 1,
+        myPendingTasks: 14,
+        projectStatusDistribution: [],
+        taskPriorityDistribution: [],
         monthlyCompletionTrend: [
           { month: 'M', completed: 20, created: 30 },
           { month: 'T', completed: 35, created: 25 },
           { month: 'W', completed: 25, created: 40 },
           { month: 'T', completed: 45, created: 20 },
           { month: 'F', completed: 60, created: 50 },
-          { month: 'S', completed: 80, created: 45 },
+          { month: 'S', completed: 75, created: 45 },
+          { month: 'S', completed: 85, created: 60 },
         ]
       });
     } finally {
@@ -47,127 +81,182 @@ export const DashboardPage: React.FC = () => {
     }
   };
 
+  const toggleGoal = (id: string) => {
+    setGoals(prev => prev.map(g => g.id === id ? { ...g, completed: !g.completed } : g));
+  };
+
   if (loading) return <Spinner size="lg" />;
 
-  const s = stats!;
-  const completionPct = Math.round(s.taskCompletionRate ?? 0);
+  const s = stats || {
+    totalTasks: 43,
+    activeProjects: 2,
+    myPendingTasks: 14,
+    completedTasks: 28,
+    taskCompletionRate: 85,
+    monthlyCompletionTrend: [
+      { month: 'M', completed: 20, created: 30 },
+      { month: 'T', completed: 35, created: 25 },
+      { month: 'W', completed: 25, created: 40 },
+      { month: 'T', completed: 45, created: 20 },
+      { month: 'F', completed: 60, created: 50 },
+      { month: 'S', completed: 75, created: 45 },
+      { month: 'S', completed: 85, created: 60 },
+    ]
+  };
+
+  const completionPct = Math.round(s.taskCompletionRate ?? 85);
   const radialData = [{ name: 'Progress', value: completionPct, fill: '#000000' }];
 
   return (
-    <div className="space-y-6 max-w-6xl">
-      <h1 className="text-[28px] font-display font-bold text-slate-900 tracking-tight">
-        Hi, {user?.fullName?.split(' ')[0] || 'User'}!
-      </h1>
+    <div className="space-y-6 max-w-7xl mx-auto pb-10">
+      {/* Top Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-display font-bold text-slate-900 tracking-tight">
+            Dashboard
+          </h1>
+          <p className="text-sm text-slate-500 font-medium">
+            Welcome back, {user?.fullName || 'Admin'}! Here is your operational summary.
+          </p>
+        </div>
+      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      {/* Main Grid: Overall Information (Dark Card) + Weekly Progress + Month Progress */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
-        {/* Overall Information - Dark Card */}
-        <div className="lg:col-span-2 bg-[#1c1c1c] rounded-[2rem] p-6 text-white shadow-xl relative overflow-hidden">
-          <div className="flex justify-between items-center mb-8">
-            <h2 className="text-lg font-semibold">Overall Information</h2>
-            <div className="flex gap-2 text-slate-400">
-              <Share2 className="w-5 h-5 cursor-pointer hover:text-white" />
-              <MoreVertical className="w-5 h-5 cursor-pointer hover:text-white" />
-            </div>
-          </div>
-          
-          <div className="flex items-end gap-12 mb-8">
-            <div>
-              <div className="flex items-baseline gap-2">
-                <span className="text-5xl font-display font-bold">{s.totalTasks || 43}</span>
+        {/* 1. Overall Information - Sleek Dark Card */}
+        <div className="lg:col-span-5 bg-[#121316] rounded-[2.5rem] p-7 text-white shadow-xl flex flex-col justify-between relative overflow-hidden">
+          <div>
+            <div className="flex justify-between items-center mb-8">
+              <h2 className="text-lg font-display font-bold text-white tracking-wide">Overall Information</h2>
+              <div className="flex gap-2 text-slate-400">
+                <button className="p-1.5 hover:text-white rounded-full transition-colors"><Share2 className="w-4 h-4" /></button>
+                <button className="p-1.5 hover:text-white rounded-full transition-colors"><MoreVertical className="w-4 h-4" /></button>
               </div>
-              <p className="text-[11px] text-slate-400 font-medium max-w-[80px] leading-tight mt-1">Tasks done for all time</p>
             </div>
-            <div>
-              <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-display font-bold">{s.activeProjects || 2}</span>
+            
+            <div className="flex items-end gap-10 mb-8">
+              <div>
+                <span className="text-5xl font-display font-extrabold text-white tracking-tight">{s.totalTasks || 43}</span>
+                <p className="text-xs text-slate-400 font-medium max-w-[90px] leading-tight mt-1.5">
+                  Tasks done for all time
+                </p>
               </div>
-              <p className="text-[11px] text-slate-400 font-medium max-w-[80px] leading-tight mt-1">projects are active</p>
+              <div>
+                <span className="text-4xl font-display font-bold text-white tracking-tight">{s.activeProjects || 2}</span>
+                <p className="text-xs text-slate-400 font-medium max-w-[80px] leading-tight mt-1.5">
+                  projects are active
+                </p>
+              </div>
             </div>
           </div>
 
+          {/* 3 Metric White Cards inside Dark Card */}
           <div className="grid grid-cols-3 gap-3">
-            <div className="bg-white text-black rounded-2xl p-4 flex flex-col items-center justify-center">
-              <div className="w-4 h-4 rounded-full border-[3px] border-black mb-1 flex items-center justify-center"><div className="w-1.5 h-1.5 bg-black rounded-full" /></div>
-              <span className="text-2xl font-bold">{s.totalTasks || 28}</span>
-              <span className="text-[10px] font-semibold text-slate-500">Tasks</span>
+            <div className="bg-white text-slate-900 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+              <Target className="w-5 h-5 text-slate-900 mb-1" />
+              <span className="text-2xl font-bold font-display">{s.totalTasks || 43}</span>
+              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">Tasks</span>
             </div>
-            <div className="bg-white text-black rounded-2xl p-4 flex flex-col items-center justify-center">
-              <div className="w-4 h-4 rounded-full border-[3px] border-slate-300 border-dashed mb-1" />
-              <span className="text-2xl font-bold">{s.myPendingTasks || 14}</span>
-              <span className="text-[10px] font-semibold text-slate-500">In Progress</span>
+            <div className="bg-white text-slate-900 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+              <Loader2 className="w-5 h-5 text-slate-900 mb-1 animate-spin-slow" />
+              <span className="text-2xl font-bold font-display">{s.myPendingTasks || 14}</span>
+              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">In Progress</span>
             </div>
-            <div className="bg-white text-black rounded-2xl p-4 flex flex-col items-center justify-center">
-              <CheckCircle2 className="w-5 h-5 mb-0.5" />
-              <span className="text-2xl font-bold">{s.completedTasks || 11}</span>
-              <span className="text-[10px] font-semibold text-slate-500">Completed</span>
+            <div className="bg-white text-slate-900 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+              <CheckCircle2 className="w-5 h-5 text-slate-900 mb-1" />
+              <span className="text-2xl font-bold font-display">{s.completedTasks || 28}</span>
+              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">Completed</span>
             </div>
           </div>
         </div>
 
-        {/* Weekly Progress - Chart Card */}
-        <div className="bg-white rounded-[2rem] p-6 shadow-[0_8px_30px_rgba(0,0,0,0.04)] relative">
-          <div className="flex justify-between items-start mb-6">
-            <div>
-              <h2 className="text-[15px] font-bold text-slate-900">Weekly progress</h2>
-              <div className="flex items-center gap-3 mt-1.5">
-                <span className="text-[10px] font-semibold text-slate-500 flex items-center gap-1.5"><div className="w-1.5 h-1.5 rounded-full bg-black" /> Created</span>
-                <span className="text-[10px] font-semibold text-slate-500 flex items-center gap-1.5"><div className="w-1.5 h-1.5 rounded-full bg-slate-300" /> Completed</span>
+        {/* 2. Weekly Progress Chart Card */}
+        <div className="lg:col-span-4 bg-white rounded-[2.5rem] p-7 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+          <div>
+            <div className="flex justify-between items-start mb-4">
+              <div>
+                <h2 className="text-base font-display font-bold text-slate-900">Weekly progress</h2>
+                <div className="flex items-center gap-4 mt-2">
+                  <span className="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-slate-900" /> Created
+                  </span>
+                  <span className="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-slate-300" /> Completed
+                  </span>
+                </div>
               </div>
+              <button className="p-2 bg-slate-50 hover:bg-slate-100 rounded-full text-slate-500 transition-colors">
+                <Share2 className="w-4 h-4" />
+              </button>
             </div>
-            <div className="p-2 bg-slate-50 rounded-full cursor-pointer hover:bg-slate-100"><Share2 className="w-4 h-4 text-slate-600" /></div>
+            
+            <div className="h-44 w-full mt-2">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={s.monthlyCompletionTrend}>
+                  <defs>
+                    <linearGradient id="colorCreated" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#0f172a" stopOpacity={0.15}/>
+                      <stop offset="95%" stopColor="#0f172a" stopOpacity={0}/>
+                    </linearGradient>
+                  </defs>
+                  <Area type="monotone" dataKey="created" stroke="#0f172a" strokeWidth={2.5} fill="url(#colorCreated)" />
+                  <Area type="monotone" dataKey="completed" stroke="#cbd5e1" strokeWidth={2} fill="none" />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
           </div>
-          
-          <div className="h-40 w-full mt-4">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={s.monthlyCompletionTrend}>
-                <defs>
-                  <linearGradient id="colorCreated" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#000000" stopOpacity={0.1}/>
-                    <stop offset="95%" stopColor="#000000" stopOpacity={0}/>
-                  </linearGradient>
-                </defs>
-                <Area type="monotone" dataKey="created" stroke="#000" strokeWidth={2} fill="url(#colorCreated)" />
-                <Area type="monotone" dataKey="completed" stroke="#cbd5e1" strokeWidth={2} fill="none" />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-          <div className="flex justify-between px-2 text-[10px] font-bold text-slate-400 mt-2">
-            <span>M</span><span>T</span><span>W</span><span>T</span><span className="text-black bg-slate-100 w-5 h-5 flex items-center justify-center rounded-full -mt-1">F</span><span>S</span><span>S</span>
+
+          <div className="flex justify-between px-2 text-xs font-bold text-slate-400 border-t border-slate-100 pt-3 mt-2">
+            <span>M</span>
+            <span>T</span>
+            <span>W</span>
+            <span>T</span>
+            <span className="text-white bg-slate-900 w-6 h-6 flex items-center justify-center rounded-full -mt-1 font-bold">F</span>
+            <span>S</span>
+            <span>S</span>
           </div>
         </div>
 
-        {/* Month Progress - Radial */}
-        <div className="bg-white rounded-[2rem] p-6 shadow-[0_8px_30px_rgba(0,0,0,0.04)] flex flex-col justify-between">
+        {/* 3. Month Progress Card */}
+        <div className="lg:col-span-3 bg-white rounded-[2.5rem] p-7 border border-slate-200/80 shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex justify-between items-start">
-              <h2 className="text-[15px] font-bold text-slate-900">Month progress</h2>
-              <LineChartIcon className="w-5 h-5 text-slate-400" />
+              <h2 className="text-base font-display font-bold text-slate-900">Month progress</h2>
+              <TrendingUp className="w-5 h-5 text-slate-400" />
             </div>
-            <p className="text-[10px] font-semibold text-slate-500 mt-1">+20% compared to last month</p>
+            <p className="text-xs font-semibold text-slate-500 mt-1">+20% compared to last month</p>
           </div>
           
-          <div className="flex items-center justify-between mt-4">
+          <div className="flex items-center justify-between my-4">
              <div className="space-y-2">
-                <span className="text-[11px] font-bold text-slate-600 flex items-center gap-1.5"><div className="w-1.5 h-1.5 rounded-full bg-black" /> Tasks</span>
-                <span className="text-[11px] font-bold text-slate-600 flex items-center gap-1.5"><div className="w-1.5 h-1.5 rounded-full bg-slate-400" /> Projects</span>
-                <span className="text-[11px] font-bold text-slate-600 flex items-center gap-1.5"><div className="w-1.5 h-1.5 rounded-full bg-slate-200" /> Approvals</span>
+                <div className="text-xs font-bold text-slate-700 flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-slate-900" /> Tasks
+                </div>
+                <div className="text-xs font-bold text-slate-600 flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-slate-400" /> Projects
+                </div>
+                <div className="text-xs font-bold text-slate-500 flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-slate-200" /> Approvals
+                </div>
              </div>
              <div className="relative w-24 h-24">
                 <ResponsiveContainer width="100%" height="100%">
-                  <RadialBarChart innerRadius="70%" outerRadius="100%" data={radialData} startAngle={90} endAngle={-270}>
-                    <RadialBar background dataKey="value" cornerRadius={10} fill="#000" />
+                  <RadialBarChart innerRadius="72%" outerRadius="100%" data={radialData} startAngle={90} endAngle={-270}>
+                    <RadialBar background dataKey="value" cornerRadius={10} fill="#09090b" />
                   </RadialBarChart>
                 </ResponsiveContainer>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-[15px] font-bold">{completionPct}%</span>
+                  <span className="text-base font-display font-extrabold text-slate-900">{completionPct}%</span>
                 </div>
              </div>
           </div>
 
-          <div className="flex items-center gap-2 mt-6">
-            <button className="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center shrink-0 hover:bg-slate-800"><Share2 className="w-4 h-4" /></button>
-            <button className="flex-1 h-10 rounded-full border-2 border-slate-200 flex items-center justify-center gap-2 text-[12px] font-bold hover:bg-slate-50">
+          <div className="flex items-center gap-2 mt-4">
+            <button className="w-10 h-10 rounded-full bg-slate-900 text-white flex items-center justify-center shrink-0 hover:bg-black transition-colors">
+              <Share2 className="w-4 h-4" />
+            </button>
+            <button className="flex-1 h-10 rounded-full border border-slate-200 flex items-center justify-center gap-2 text-xs font-bold text-slate-800 hover:bg-slate-50 transition-colors">
               Download Report <Download className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -175,68 +264,94 @@ export const DashboardPage: React.FC = () => {
 
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      {/* Bottom Grid: Month Goals + Tasks in Process */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
-        {/* Month Goals */}
-        <div className="bg-white rounded-[2rem] p-6 shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-[15px] font-bold text-slate-900">Month goals:</h2>
-            <div className="flex gap-2">
-              <div className="w-6 h-6 rounded-full border border-slate-200 flex items-center justify-center text-[9px] font-bold">14</div>
-              <div className="w-6 h-6 rounded-full border border-slate-200 flex items-center justify-center"><MoreVertical className="w-3 h-3" /></div>
+        {/* Month Goals Card */}
+        <div className="lg:col-span-4 bg-white rounded-[2.5rem] p-7 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+          <div>
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-base font-display font-bold text-slate-900">Month goals:</h2>
+              <div className="flex items-center gap-2">
+                <span className="w-7 h-7 rounded-full border border-slate-200 flex items-center justify-center text-xs font-bold text-slate-700 bg-slate-50">
+                  {goals.length}
+                </span>
+                <button className="w-7 h-7 rounded-full border border-slate-200 flex items-center justify-center text-slate-400 hover:text-slate-700">
+                  <MoreVertical className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              {goals.map(goal => (
+                <div 
+                  key={goal.id} 
+                  onClick={() => toggleGoal(goal.id)}
+                  className="flex items-center gap-3.5 cursor-pointer group"
+                >
+                  {goal.completed ? (
+                    <CheckCircle2 className="w-5 h-5 text-slate-900 fill-slate-900 text-white shrink-0" />
+                  ) : (
+                    <Circle className="w-5 h-5 text-slate-300 group-hover:text-slate-500 shrink-0" />
+                  )}
+                  <span className={`text-sm font-semibold transition-colors ${
+                    goal.completed ? 'text-slate-900 line-through decoration-slate-400' : 'text-slate-500 group-hover:text-slate-900'
+                  }`}>
+                    {goal.text}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <CheckCircle2 className="w-5 h-5 text-black" />
-              <span className="text-[13px] font-bold text-slate-900">Finish Phase 1 Code</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <Circle className="w-5 h-5 text-slate-300" />
-              <span className="text-[13px] font-bold text-slate-400">Deploy to Render</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <Circle className="w-5 h-5 text-slate-300" />
-              <span className="text-[13px] font-bold text-slate-400">Test Webhooks</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <Circle className="w-5 h-5 text-slate-300" />
-              <span className="text-[13px] font-bold text-slate-400">Team Meeting</span>
-            </div>
+
+          <div className="pt-6 mt-6 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-400">
+            <span>{goals.filter(g => g.completed).length} of {goals.length} completed</span>
+            <span className="text-slate-900 cursor-pointer hover:underline" onClick={() => navigate('/tasks')}>View all</span>
           </div>
         </div>
 
         {/* Tasks in process */}
-        <div className="lg:col-span-2 xl:col-span-3">
-           <div className="flex justify-between items-center mb-4 px-2">
-             <h2 className="text-[15px] font-bold text-slate-900">Tasks in process ({recentTasks.length})</h2>
-             <button onClick={() => navigate('/tasks')} className="text-[11px] font-bold text-slate-500 hover:text-black flex items-center gap-1">Open archive <ChevronRight className="w-3 h-3" /></button>
+        <div className="lg:col-span-8 bg-white rounded-[2.5rem] p-7 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+           <div className="flex justify-between items-center mb-5">
+             <h2 className="text-base font-display font-bold text-slate-900">
+               Tasks in process ({recentTasks.length})
+             </h2>
+             <button onClick={() => navigate('/tasks')} className="text-xs font-bold text-slate-500 hover:text-slate-900 flex items-center gap-1 transition-colors">
+               Open archive <ChevronRight className="w-3.5 h-3.5" />
+             </button>
            </div>
            
-           <div className="flex gap-4 overflow-x-auto pb-4 hide-scrollbar">
+           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
              {recentTasks.map(task => (
-               <div key={task.id} className="min-w-[220px] bg-white rounded-3xl p-5 shadow-[0_8px_30px_rgba(0,0,0,0.04)] flex flex-col justify-between h-[180px]">
+               <div key={task.id} className="bg-slate-50/80 border border-slate-200/70 rounded-3xl p-5 hover:bg-white hover:shadow-md transition-all cursor-pointer flex flex-col justify-between h-44" onClick={() => navigate('/tasks')}>
                  <div className="flex justify-between items-start">
-                   <div className="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center">
-                     <FileText className="w-4 h-4 text-black" />
+                   <div className="w-9 h-9 rounded-2xl bg-white border border-slate-200/60 flex items-center justify-center shadow-2xs">
+                     <FileText className="w-4 h-4 text-slate-900" />
                    </div>
-                   <MoreVertical className="w-4 h-4 text-slate-400" />
+                   <button className="text-slate-400 hover:text-slate-700"><MoreVertical className="w-4 h-4" /></button>
                  </div>
                  <div>
-                   <h3 className="text-[14px] font-bold text-slate-900 leading-snug line-clamp-2">{task.title}</h3>
+                   <h3 className="text-sm font-bold text-slate-900 leading-snug line-clamp-2">{task.title}</h3>
+                   {task.projectName && <p className="text-[11px] font-medium text-slate-400 mt-1">• {task.projectName}</p>}
                  </div>
-                 <div className="flex justify-between items-center">
-                   <span className="text-[10px] font-bold text-slate-400">Today</span>
-                   <div className="w-8 h-8 rounded-full bg-black flex items-center justify-center text-white">
+                 <div className="flex justify-between items-center pt-2 border-t border-slate-200/40">
+                   <span className="text-[11px] font-bold text-slate-400">{task.dueDate || 'Today'}</span>
+                   <div className="w-7 h-7 rounded-full bg-slate-900 text-white flex items-center justify-center">
                      <Bell className="w-3.5 h-3.5" />
                    </div>
                  </div>
                </div>
              ))}
 
-             <div onClick={() => navigate('/tasks')} className="min-w-[220px] bg-transparent border-2 border-dashed border-slate-300 hover:border-slate-400 cursor-pointer rounded-3xl p-5 flex flex-col items-center justify-center h-[180px] transition-colors">
-                <Plus className="w-6 h-6 text-slate-400 mb-2" />
-                <span className="text-[13px] font-bold text-slate-500">Add task</span>
+             {/* Add Task Dotted Box */}
+             <div 
+               onClick={() => navigate('/tasks')} 
+               className="border-2 border-dashed border-slate-200/80 hover:border-slate-400 bg-slate-50/40 hover:bg-slate-50 cursor-pointer rounded-3xl p-5 flex flex-col items-center justify-center h-44 transition-all group"
+             >
+                <div className="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-400 group-hover:text-slate-900 group-hover:border-slate-400 mb-2 transition-colors">
+                  <Plus className="w-5 h-5" />
+                </div>
+                <span className="text-xs font-bold text-slate-600 group-hover:text-slate-900 transition-colors">Add task</span>
              </div>
            </div>
         </div>
@@ -246,15 +361,3 @@ export const DashboardPage: React.FC = () => {
     </div>
   );
 };
-
-// Mini icons missing from standard set
-const LineChartIcon = (props: any) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
-    <path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>
-  </svg>
-)
-const ChevronRight = (props: any) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" {...props}>
-    <path d="m9 18 6-6-6-6"/>
-  </svg>
-)

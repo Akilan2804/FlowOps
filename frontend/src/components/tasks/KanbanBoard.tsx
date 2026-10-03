@@ -5,17 +5,17 @@ import { api } from '../../services/api';
 import { Calendar, MessageSquare, CheckCircle, Eye, AlertCircle, Clock } from 'lucide-react';
 
 const COLUMNS = [
-  { id: 'TODO',        label: 'To Do',      color: 'bg-slate-400',   icon: Clock,        bg: 'bg-slate-50 dark:bg-slate-800/50' },
-  { id: 'IN_PROGRESS', label: 'In Progress', color: 'bg-blue-500',    icon: AlertCircle,  bg: 'bg-blue-50 dark:bg-blue-950/30' },
-  { id: 'IN_REVIEW',   label: 'In Review',   color: 'bg-amber-500',   icon: Eye,          bg: 'bg-amber-50 dark:bg-amber-950/30' },
-  { id: 'COMPLETED',   label: 'Completed',   color: 'bg-emerald-500', icon: CheckCircle,  bg: 'bg-emerald-50 dark:bg-emerald-950/30' },
+  { id: 'TODO',        label: 'To Do',      color: 'bg-slate-400',   icon: Clock,        bg: 'bg-slate-50/70 border-slate-200/60' },
+  { id: 'IN_PROGRESS', label: 'In Progress', color: 'bg-blue-500',    icon: AlertCircle,  bg: 'bg-blue-50/30 border-blue-100/60' },
+  { id: 'IN_REVIEW',   label: 'In Review',   color: 'bg-amber-500',   icon: Eye,          bg: 'bg-amber-50/30 border-amber-100/60' },
+  { id: 'COMPLETED',   label: 'Completed',   color: 'bg-emerald-500', icon: CheckCircle,  bg: 'bg-emerald-50/30 border-emerald-100/60' },
 ];
 
 const PRIORITY_STYLES: Record<string, string> = {
-  CRITICAL: 'bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300 border border-red-200 dark:border-red-800',
-  HIGH:     'bg-orange-100 text-orange-700 dark:bg-orange-900/50 dark:text-orange-300 border border-orange-200 dark:border-orange-800',
-  MEDIUM:   'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300 border border-blue-200 dark:border-blue-800',
-  LOW:      'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-600',
+  CRITICAL: 'bg-rose-50 text-rose-700 border border-rose-200/80',
+  HIGH:     'bg-amber-50 text-amber-700 border border-amber-200/80',
+  MEDIUM:   'bg-slate-100 text-slate-700 border border-slate-200/80',
+  LOW:      'bg-slate-50 text-slate-500 border border-slate-200/60',
 };
 
 interface KanbanBoardProps {
@@ -56,11 +56,11 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ tasks, onTaskClick, on
           const colTasks = getColumnTasks(col.id);
           const Icon = col.icon;
           return (
-            <div key={col.id} className={`flex flex-col rounded-2xl ${col.bg} border border-slate-200 dark:border-slate-700 min-h-96`}>
-              <div className="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-700">
+            <div key={col.id} className={`flex flex-col rounded-2xl ${col.bg} border min-h-96 backdrop-blur-sm`}>
+              <div className="flex items-center justify-between p-4 border-b border-slate-200/60">
                 <div className="flex items-center gap-2">
                   <div className={`w-2 h-2 rounded-full ${col.color}`} />
-                  <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">{col.label}</span>
+                  <span className="text-sm font-bold text-slate-800">{col.label}</span>
                 </div>
                 <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${col.color} text-white`}>
                   {colTasks.length}
@@ -71,7 +71,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ tasks, onTaskClick, on
                   <div
                     ref={provided.innerRef}
                     {...provided.droppableProps}
-                    className={`flex-1 p-3 space-y-3 overflow-y-auto transition-colors ${snapshot.isDraggingOver ? 'bg-brand-50/50 dark:bg-brand-900/10' : ''}`}
+                    className={`flex-1 p-3 space-y-3 overflow-y-auto transition-colors ${snapshot.isDraggingOver ? 'bg-slate-200/30' : ''}`}
                     style={{ minHeight: 200 }}
                   >
                     {colTasks.map((task, index) => (
@@ -82,10 +82,10 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ tasks, onTaskClick, on
                             {...provided.draggableProps}
                             {...provided.dragHandleProps}
                             onClick={() => onTaskClick(task)}
-                            className={`bg-white dark:bg-slate-800 rounded-xl p-3.5 border cursor-pointer group transition-all duration-200 ${
+                            className={`bg-white rounded-2xl p-4 border cursor-pointer group transition-all duration-200 ${
                               snapshot.isDragging
-                                ? 'border-brand-400 shadow-2xl rotate-1 scale-105'
-                                : 'border-slate-200 dark:border-slate-700 hover:border-brand-300 dark:hover:border-brand-700 hover:shadow-md'
+                                ? 'border-slate-400 shadow-2xl rotate-1 scale-105'
+                                : 'border-slate-200/70 hover:border-slate-300 shadow-sm hover:shadow-md'
                             }`}
                           >
                             <div className="flex items-center gap-2 mb-2">
@@ -96,13 +96,13 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ tasks, onTaskClick, on
                                 <span className="text-[10px] text-slate-400 truncate">• {task.projectName}</span>
                               )}
                             </div>
-                            <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-2 line-clamp-2 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+                            <h4 className="text-sm font-bold text-slate-900 mb-2 line-clamp-2 group-hover:text-black transition-colors">
                               {task.title}
                             </h4>
                             <div className="flex items-center justify-between mt-3">
                               <div className="flex items-center gap-3 text-[10px] text-slate-400">
                                 {task.dueDate && (
-                                  <span className={`flex items-center gap-1 ${isOverdue(task.dueDate) && task.status !== 'COMPLETED' ? 'text-red-500 font-medium' : ''}`}>
+                                  <span className={`flex items-center gap-1 ${isOverdue(task.dueDate) && task.status !== 'COMPLETED' ? 'text-rose-500 font-medium' : ''}`}>
                                     <Calendar className="w-3 h-3" />
                                     {task.dueDate}
                                   </span>
@@ -115,7 +115,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ tasks, onTaskClick, on
                                 )}
                               </div>
                               {task.assigneeName && (
-                                <div className="w-6 h-6 rounded-full bg-brand-500 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0" title={task.assigneeName}>
+                                <div className="w-6 h-6 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0" title={task.assigneeName}>
                                   {task.assigneeName.charAt(0).toUpperCase()}
                                 </div>
                               )}
@@ -126,8 +126,8 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ tasks, onTaskClick, on
                     ))}
                     {provided.placeholder}
                     {colTasks.length === 0 && !snapshot.isDraggingOver && (
-                      <div className="text-center py-8 text-xs text-slate-400 dark:text-slate-600">
-                        <div className="text-2xl mb-1">✦</div>
+                      <div className="text-center py-8 text-xs text-slate-400">
+                        <div className="text-xl mb-1">✦</div>
                         Drop tasks here
                       </div>
                     )}

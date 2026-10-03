@@ -120,22 +120,22 @@ export const TasksPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Task Management</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">Manage, assign, and execute organizational tasks</p>
+          <h1 className="text-2xl font-display font-bold text-slate-900">Task Management</h1>
+          <p className="text-sm text-slate-500">Manage, assign, and execute organizational tasks</p>
         </div>
         <div className="flex items-center gap-3">
           {/* View Toggle */}
-          <div className="flex items-center bg-slate-100 dark:bg-slate-800 rounded-lg p-1 gap-1">
+          <div className="flex items-center bg-slate-100/80 rounded-xl p-1 gap-1 border border-slate-200/50">
             <button
               onClick={() => setViewMode('kanban')}
-              className={`p-2 rounded-md transition-all ${viewMode === 'kanban' ? 'bg-white dark:bg-slate-700 shadow text-brand-600' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}
+              className={`p-2 rounded-lg transition-all ${viewMode === 'kanban' ? 'bg-white shadow-sm text-slate-900 font-medium' : 'text-slate-400 hover:text-slate-700'}`}
               title="Kanban view"
             >
               <LayoutGrid className="w-4 h-4" />
             </button>
             <button
               onClick={() => setViewMode('list')}
-              className={`p-2 rounded-md transition-all ${viewMode === 'list' ? 'bg-white dark:bg-slate-700 shadow text-brand-600' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}
+              className={`p-2 rounded-lg transition-all ${viewMode === 'list' ? 'bg-white shadow-sm text-slate-900 font-medium' : 'text-slate-400 hover:text-slate-700'}`}
               title="List view"
             >
               <List className="w-4 h-4" />
@@ -208,7 +208,7 @@ export const TasksPage: React.FC = () => {
           {filteredTasks.map((t) => (
             <Card
               key={t.id}
-              className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-brand-300 dark:hover:border-brand-700 transition-colors cursor-pointer"
+              className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-slate-300 transition-colors cursor-pointer"
               onClick={() => openDrawer(t)}
             >
               <div className="space-y-1">
@@ -217,11 +217,11 @@ export const TasksPage: React.FC = () => {
                   <Badge variant={getStatusVariant(t.status)} size="sm">{t.status.replace('_', ' ')}</Badge>
                   {t.projectName && <span className="text-xs font-medium text-slate-400">• {t.projectName}</span>}
                 </div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">{t.title}</h3>
-                {t.description && <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1">{t.description}</p>}
+                <h3 className="text-base font-bold text-slate-900">{t.title}</h3>
+                {t.description && <p className="text-xs text-slate-500 line-clamp-1">{t.description}</p>}
               </div>
 
-              <div className="flex items-center gap-6 text-xs text-slate-500 dark:text-slate-400 shrink-0">
+              <div className="flex items-center gap-6 text-xs text-slate-500 shrink-0">
                 <div className="flex items-center gap-1.5">
                   <Calendar className="w-3.5 h-3.5 text-slate-400" />
                   <span>{t.dueDate || 'No due date'}</span>
@@ -231,10 +231,10 @@ export const TasksPage: React.FC = () => {
                   <span>{t.commentCount}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-full bg-brand-100 dark:bg-brand-900 text-brand-700 text-xs font-semibold flex items-center justify-center">
+                  <div className="w-7 h-7 rounded-full bg-slate-900 text-white text-xs font-semibold flex items-center justify-center">
                     {t.assigneeName ? t.assigneeName.charAt(0) : '?'}
                   </div>
-                  <span className="font-medium text-slate-700 dark:text-slate-300">{t.assigneeName || 'Unassigned'}</span>
+                  <span className="font-medium text-slate-700">{t.assigneeName || 'Unassigned'}</span>
                 </div>
               </div>
             </Card>
