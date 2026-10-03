@@ -15,7 +15,11 @@ import {
   Target, 
   Loader2, 
   TrendingUp,
-  ChevronRight
+  ChevronRight,
+  Check,
+  RefreshCw,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 import { AreaChart, Area, ResponsiveContainer, RadialBarChart, RadialBar } from 'recharts';
 import { useNavigate } from 'react-router-dom';
@@ -26,12 +30,23 @@ interface GoalItem {
   completed: boolean;
 }
 
+const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
 export const DashboardPage: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [recentTasks, setRecentTasks] = useState<Task[]>([]);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  // Overall Info Card Options Dropdown
+  const [isOptionsOpen, setIsOptionsOpen] = useState(false);
+
+  // Weekly Progress Interactive States
+  const [selectedDayIndex, setSelectedDayIndex] = useState<number>(4); // Default 'F'
+  const [showCreated, setShowCreated] = useState(true);
+  const [showCompleted, setShowCompleted] = useState(true);
 
   // Interactive Month Goals State
   const [goals, setGoals] = useState<GoalItem[]>([
@@ -81,6 +96,39 @@ export const DashboardPage: React.FC = () => {
     }
   };
 
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3000);
+  };
+
+  const handleShare = (sectionName: string) => {
+    const url = window.location.href;
+    navigator.clipboard.writeText(url);
+    showToast(`🔗 Shared ${sectionName}! Link copied to clipboard.`);
+  };
+
+  const handleDownloadReport = () => {
+    const s = stats || { totalTasks: 43, activeProjects: 2, completedTasks: 28, taskCompletionRate: 85 };
+    const csvContent = 
+      `FlowOps Monthly Operational Report\n` +
+      `Date,${new Date().toLocaleDateString()}\n` +
+      `Total Tasks,${s.totalTasks || 43}\n` +
+      `Active Projects,${s.activeProjects || 2}\n` +
+      `Completed Tasks,${s.completedTasks || 28}\n` +
+      `Pending Tasks,${s.myPendingTasks || 14}\n` +
+      `Completion Rate,${s.taskCompletionRate || 85}%\n`;
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `FlowOps_Report_${new Date().toISOString().slice(0,10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast('📥 Report downloaded as CSV file!');
+  };
+
   const toggleGoal = (id: string) => {
     setGoals(prev => prev.map(g => g.id === id ? { ...g, completed: !g.completed } : g));
   };
@@ -108,7 +156,15 @@ export const DashboardPage: React.FC = () => {
   const radialData = [{ name: 'Progress', value: completionPct, fill: '#000000' }];
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-10">
+    <div className="space-y-6 max-w-7xl mx-auto pb-10 relative">
+      {/* Toast Notification */}
+      {toastMessage && (
+        <div className="fixed top-24 right-8 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 animate-in fade-in slide-in-from-top-4 duration-200 border border-slate-800">
+          <Check className="w-4 h-4 text-emerald-400" />
+          {toastMessage}
+        </div>
+      )}
+
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -127,24 +183,55 @@ export const DashboardPage: React.FC = () => {
         {/* 1. Overall Information - Sleek Dark Card */}
         <div className="lg:col-span-5 bg-[#121316] rounded-[2.5rem] p-7 text-white shadow-xl flex flex-col justify-between relative overflow-hidden">
           <div>
-            <div className="flex justify-between items-center mb-8">
+            <div className="flex justify-between items-center mb-8 relative">
               <h2 className="text-lg font-display font-bold text-white tracking-wide">Overall Information</h2>
               <div className="flex gap-2 text-slate-400">
-                <button className="p-1.5 hover:text-white rounded-full transition-colors"><Share2 className="w-4 h-4" /></button>
-                <button className="p-1.5 hover:text-white rounded-full transition-colors"><MoreVertical className="w-4 h-4" /></button>
+                <button 
+                  onClick={() => handleShare('Overall Information')}
+                  className="p-1.5 hover:text-white rounded-full transition-colors"
+                  title="Share"
+                >
+                  <Share2 className="w-4 h-4" />
+                </button>
+                <div className="relative">
+                  <button 
+                    onClick={() => setIsOptionsOpen(prev => !prev)}
+                    className="p-1.5 hover:text-white rounded-full transition-colors"
+                    title="Options"
+                  >
+                    <MoreVertical className="w-4 h-4" />
+                  </button>
+                  {isOptionsOpen && (
+                    <div className="absolute right-0 mt-2 w-48 bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl z-50 p-2 text-xs font-medium">
+                      <button 
+                        onClick={() => { loadDashboardData(); setIsOptionsOpen(false); showToast('Refreshed data!'); }}
+                        className="w-full text-left px-3 py-2 hover:bg-slate-800 rounded-xl flex items-center gap-2 text-slate-300"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" /> Refresh Stats
+                      </button>
+                      <button 
+                        onClick={() => { handleDownloadReport(); setIsOptionsOpen(false); }}
+                        className="w-full text-left px-3 py-2 hover:bg-slate-800 rounded-xl flex items-center gap-2 text-slate-300"
+                      >
+                        <Download className="w-3.5 h-3.5" /> Export Data CSV
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
             
-            <div className="flex items-end gap-10 mb-8">
+            {/* Numbers & Labels aligned properly */}
+            <div className="grid grid-cols-2 gap-6 mb-8 items-start">
               <div>
-                <span className="text-5xl font-display font-extrabold text-white tracking-tight">{s.totalTasks || 43}</span>
-                <p className="text-xs text-slate-400 font-medium max-w-[90px] leading-tight mt-1.5">
+                <span className="text-5xl font-display font-extrabold text-white tracking-tight leading-none block">{s.totalTasks || 43}</span>
+                <p className="text-xs text-slate-400 font-semibold leading-tight mt-2">
                   Tasks done for all time
                 </p>
               </div>
               <div>
-                <span className="text-4xl font-display font-bold text-white tracking-tight">{s.activeProjects || 2}</span>
-                <p className="text-xs text-slate-400 font-medium max-w-[80px] leading-tight mt-1.5">
+                <span className="text-5xl font-display font-extrabold text-white tracking-tight leading-none block">{s.activeProjects || 2}</span>
+                <p className="text-xs text-slate-400 font-semibold leading-tight mt-2">
                   projects are active
                 </p>
               </div>
@@ -177,16 +264,31 @@ export const DashboardPage: React.FC = () => {
             <div className="flex justify-between items-start mb-4">
               <div>
                 <h2 className="text-base font-display font-bold text-slate-900">Weekly progress</h2>
+                {/* Interactive Legend Toggles */}
                 <div className="flex items-center gap-4 mt-2">
-                  <span className="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-slate-900" /> Created
-                  </span>
-                  <span className="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-slate-300" /> Completed
-                  </span>
+                  <button 
+                    onClick={() => setShowCreated(prev => !prev)}
+                    className={`text-xs font-bold flex items-center gap-1.5 transition-opacity ${showCreated ? 'opacity-100 text-slate-900' : 'opacity-40 text-slate-400'}`}
+                    title="Toggle Created line"
+                  >
+                    <span className="w-2.5 h-2.5 rounded-full bg-slate-900" /> Created
+                    {showCreated ? <Eye className="w-3 h-3 text-slate-400" /> : <EyeOff className="w-3 h-3 text-slate-400" />}
+                  </button>
+                  <button 
+                    onClick={() => setShowCompleted(prev => !prev)}
+                    className={`text-xs font-bold flex items-center gap-1.5 transition-opacity ${showCompleted ? 'opacity-100 text-slate-900' : 'opacity-40 text-slate-400'}`}
+                    title="Toggle Completed line"
+                  >
+                    <span className="w-2.5 h-2.5 rounded-full bg-slate-300" /> Completed
+                    {showCompleted ? <Eye className="w-3 h-3 text-slate-400" /> : <EyeOff className="w-3 h-3 text-slate-400" />}
+                  </button>
                 </div>
               </div>
-              <button className="p-2 bg-slate-50 hover:bg-slate-100 rounded-full text-slate-500 transition-colors">
+              <button 
+                onClick={() => handleShare('Weekly progress')}
+                className="p-2 bg-slate-50 hover:bg-slate-100 rounded-full text-slate-600 transition-colors"
+                title="Share weekly progress"
+              >
                 <Share2 className="w-4 h-4" />
               </button>
             </div>
@@ -200,21 +302,41 @@ export const DashboardPage: React.FC = () => {
                       <stop offset="95%" stopColor="#0f172a" stopOpacity={0}/>
                     </linearGradient>
                   </defs>
-                  <Area type="monotone" dataKey="created" stroke="#0f172a" strokeWidth={2.5} fill="url(#colorCreated)" />
-                  <Area type="monotone" dataKey="completed" stroke="#cbd5e1" strokeWidth={2} fill="none" />
+                  {showCreated && (
+                    <Area type="monotone" dataKey="created" stroke="#0f172a" strokeWidth={2.5} fill="url(#colorCreated)" />
+                  )}
+                  {showCompleted && (
+                    <Area type="monotone" dataKey="completed" stroke="#cbd5e1" strokeWidth={2} fill="none" />
+                  )}
                 </AreaChart>
               </ResponsiveContainer>
             </div>
           </div>
 
-          <div className="flex justify-between px-2 text-xs font-bold text-slate-400 border-t border-slate-100 pt-3 mt-2">
-            <span>M</span>
-            <span>T</span>
-            <span>W</span>
-            <span>T</span>
-            <span className="text-white bg-slate-900 w-6 h-6 flex items-center justify-center rounded-full -mt-1 font-bold">F</span>
-            <span>S</span>
-            <span>S</span>
+          {/* Interactive Weekday Calendar Selector */}
+          <div className="flex justify-between items-center px-2 text-xs font-bold border-t border-slate-100 pt-3 mt-2">
+            {WEEKDAYS.map((day, idx) => {
+              const isSelected = selectedDayIndex === idx;
+              return (
+                <button
+                  key={idx}
+                  onClick={() => {
+                    setSelectedDayIndex(idx);
+                    const dayData = s.monthlyCompletionTrend?.[idx];
+                    if (dayData) {
+                      showToast(`📅 ${day}: ${dayData.created} Created, ${dayData.completed} Completed`);
+                    }
+                  }}
+                  className={`w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                    isSelected 
+                      ? 'bg-slate-900 text-white shadow-xs font-bold scale-110' 
+                      : 'text-slate-400 hover:text-slate-900 hover:bg-slate-100'
+                  }`}
+                >
+                  {day}
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -252,19 +374,22 @@ export const DashboardPage: React.FC = () => {
              </div>
           </div>
 
+          {/* Action Buttons with Perfect Alignment */}
           <div className="flex items-center gap-2 mt-4 pt-2">
             <button 
-              className="w-10 h-10 rounded-full bg-slate-900 text-white flex items-center justify-center shrink-0 hover:bg-black transition-colors shadow-xs"
-              title="Share report"
+              onClick={() => handleShare('Month progress')}
+              className="w-10 h-10 rounded-full bg-slate-900 text-white flex items-center justify-center shrink-0 hover:bg-black transition-colors shadow-xs cursor-pointer"
+              title="Share month progress"
             >
               <Share2 className="w-4 h-4" />
             </button>
             <button 
-              onClick={() => window.print()}
-              className="flex-1 h-10 px-3 rounded-full border border-slate-200/90 bg-white flex items-center justify-center gap-1.5 text-[11px] font-bold text-slate-900 hover:bg-slate-50 transition-colors shadow-2xs whitespace-nowrap min-w-0"
+              onClick={handleDownloadReport}
+              className="flex-1 h-10 px-4 rounded-full border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-900 flex items-center justify-center gap-2 text-[11.5px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer"
+              title="Download Monthly Report CSV"
             >
-              <span className="truncate">Download Report</span>
-              <Download className="w-3.5 h-3.5 shrink-0 text-slate-700" />
+              <span>Download Report</span>
+              <Download className="w-3.5 h-3.5 shrink-0 text-slate-800" />
             </button>
           </div>
         </div>

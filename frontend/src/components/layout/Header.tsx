@@ -1,5 +1,5 @@
-import React from 'react';
-import { Menu, Search, Plus, Bell } from 'lucide-react';
+import React, { useState } from 'react';
+import { Menu, Search, Plus, X, Briefcase, CheckSquare, Users, LayoutDashboard } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { NotificationCenter } from '../notifications/NotificationCenter';
 import { useNavigate } from 'react-router-dom';
@@ -11,45 +11,122 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const QUICK_LINKS = [
+    { label: 'Dashboard Overview', path: '/', icon: LayoutDashboard },
+    { label: 'Projects List', path: '/projects', icon: Briefcase },
+    { label: 'My Tasks & Kanban', path: '/tasks', icon: CheckSquare },
+    { label: 'Employee Directory', path: '/employees', icon: Users },
+  ];
+
+  const filteredLinks = QUICK_LINKS.filter(l => 
+    l.label.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
-    <header className="h-[80px] px-6 lg:px-10 flex items-center justify-between bg-transparent pt-6 pb-2">
-      <div className="flex items-center gap-4">
-        <button
-          onClick={onOpenMobileMenu}
-          className="md:hidden p-2 text-slate-800 bg-white rounded-full shadow-sm"
-        >
-          <Menu className="w-5 h-5" />
-        </button>
-      </div>
-
-      {/* Right Controls Island */}
-      <div className="flex items-center gap-3">
-        <button 
-          onClick={() => navigate('/tasks')}
-          className="hidden sm:flex items-center gap-2 bg-black text-white px-5 py-2.5 rounded-full text-[13px] font-semibold hover:bg-slate-800 transition-colors"
-        >
-          <Plus className="w-4 h-4" /> Create
-        </button>
-
-        <button className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-slate-700 shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:shadow-[0_4px_15px_rgba(0,0,0,0.05)] transition-all">
-          <Search className="w-[18px] h-[18px]" strokeWidth={2.5} />
-        </button>
-
-        <div className="bg-white rounded-full shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center">
-           <NotificationCenter />
+    <>
+      <header className="h-[80px] px-6 lg:px-10 flex items-center justify-between bg-transparent pt-6 pb-2">
+        <div className="flex items-center gap-4">
+          <button
+            onClick={onOpenMobileMenu}
+            className="md:hidden p-2 text-slate-800 bg-white rounded-full shadow-sm"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
         </div>
 
-        <div className="w-10 h-10 rounded-full bg-slate-200 overflow-hidden ml-1 border-2 border-white shadow-sm cursor-pointer" onClick={() => navigate('/profile')}>
-          {user?.avatarUrl ? (
-            <img src={user.avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center bg-black text-white text-sm font-bold">
-              {user?.fullName?.charAt(0) || 'U'}
+        {/* Right Controls Island */}
+        <div className="flex items-center gap-3">
+          <button 
+            onClick={() => navigate('/tasks')}
+            className="hidden sm:flex items-center gap-2 bg-black text-white px-5 py-2.5 rounded-full text-[13px] font-semibold hover:bg-slate-800 transition-colors"
+          >
+            <Plus className="w-4 h-4" /> Create
+          </button>
+
+          <button 
+            onClick={() => setIsSearchOpen(true)}
+            className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-slate-700 shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:shadow-[0_4px_15px_rgba(0,0,0,0.05)] transition-all cursor-pointer"
+            title="Search FlowOps..."
+          >
+            <Search className="w-[18px] h-[18px]" strokeWidth={2.5} />
+          </button>
+
+          <div className="bg-white rounded-full shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center">
+             <NotificationCenter />
+          </div>
+
+          <div 
+            className="w-10 h-10 rounded-full bg-slate-200 overflow-hidden ml-1 border-2 border-white shadow-sm cursor-pointer" 
+            onClick={() => navigate('/profile')}
+            title="User profile"
+          >
+            {user?.avatarUrl ? (
+              <img src={user.avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center bg-black text-white text-sm font-bold">
+                {user?.fullName?.charAt(0) || 'U'}
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* Global Search Modal */}
+      {isSearchOpen && (
+        <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-slate-900/30 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+            <div className="flex items-center px-6 py-4 border-b border-slate-100 gap-3">
+              <Search className="w-5 h-5 text-slate-400" />
+              <input
+                type="text"
+                autoFocus
+                placeholder="Search tasks, projects, employees, pages..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="flex-1 bg-transparent text-sm font-medium text-slate-900 focus:outline-none placeholder-slate-400"
+              />
+              <button 
+                onClick={() => setIsSearchOpen(false)}
+                className="p-1.5 text-slate-400 hover:text-slate-700 rounded-full hover:bg-slate-100 transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
-          )}
+
+            <div className="p-4 max-h-80 overflow-y-auto space-y-1">
+              <p className="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Quick Navigation</p>
+              {filteredLinks.length === 0 ? (
+                <p className="text-xs text-slate-400 px-3 py-4 text-center">No results found for "{searchQuery}"</p>
+              ) : (
+                filteredLinks.map(link => (
+                  <div
+                    key={link.path}
+                    onClick={() => {
+                      navigate(link.path);
+                      setIsSearchOpen(false);
+                      setSearchQuery('');
+                    }}
+                    className="flex items-center gap-3 px-3 py-2.5 rounded-2xl hover:bg-slate-50 cursor-pointer transition-colors"
+                  >
+                    <div className="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700">
+                      <link.icon className="w-4 h-4" />
+                    </div>
+                    <span className="text-xs font-bold text-slate-800">{link.label}</span>
+                  </div>
+                ))
+              )}
+            </div>
+
+            <div className="px-6 py-3 bg-slate-50 border-t border-slate-100 text-[11px] text-slate-400 flex justify-between items-center font-medium">
+              <span>Press ESC to exit</span>
+              <span>FlowOps Quick Search</span>
+            </div>
+          </div>
         </div>
-      </div>
-    </header>
+      )}
+    </>
   );
 };
