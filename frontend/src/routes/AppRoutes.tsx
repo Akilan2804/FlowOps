@@ -1,58 +1,68 @@
-import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import React, { lazy, Suspense } from 'react';
+import { Routes, Route } from 'react-router-dom';
 import { ProtectedRoute } from './ProtectedRoute';
 import { RoleRoute } from './RoleRoute';
 import { AppLayout } from '../components/layout/AppLayout';
+import { Spinner } from '../components/ui/Spinner';
 
-import { LoginPage } from '../pages/auth/LoginPage';
-import { DashboardPage } from '../pages/dashboard/DashboardPage';
-import { EmployeesPage } from '../pages/employees/EmployeesPage';
-import { DepartmentsPage } from '../pages/departments/DepartmentsPage';
-import { ProjectsPage } from '../pages/projects/ProjectsPage';
-import { ProjectDetailsPage } from '../pages/projects/ProjectDetailsPage';
-import { TasksPage } from '../pages/tasks/TasksPage';
-import { LeavePage } from '../pages/leave/LeavePage';
-import { ApprovalsPage } from '../pages/approvals/ApprovalsPage';
-import { AnalyticsPage } from '../pages/analytics/AnalyticsPage';
-import { ProfilePage } from '../pages/profile/ProfilePage';
-import { SettingsPage } from '../pages/settings/SettingsPage';
-import { IntegrationsPage } from '../pages/integrations/IntegrationsPage';
-import { NotFoundPage } from '../pages/NotFoundPage';
+// Lazy loaded page components for fast initial load
+const LoginPage = lazy(() => import('../pages/auth/LoginPage').then(m => ({ default: m.LoginPage })));
+const DashboardPage = lazy(() => import('../pages/dashboard/DashboardPage').then(m => ({ default: m.DashboardPage })));
+const ProjectsPage = lazy(() => import('../pages/projects/ProjectsPage').then(m => ({ default: m.ProjectsPage })));
+const ProjectDetailsPage = lazy(() => import('../pages/projects/ProjectDetailsPage').then(m => ({ default: m.ProjectDetailsPage })));
+const TasksPage = lazy(() => import('../pages/tasks/TasksPage').then(m => ({ default: m.TasksPage })));
+const LeavePage = lazy(() => import('../pages/leave/LeavePage').then(m => ({ default: m.LeavePage })));
+const ApprovalsPage = lazy(() => import('../pages/approvals/ApprovalsPage').then(m => ({ default: m.ApprovalsPage })));
+const AnalyticsPage = lazy(() => import('../pages/analytics/AnalyticsPage').then(m => ({ default: m.AnalyticsPage })));
+const ProfilePage = lazy(() => import('../pages/profile/ProfilePage').then(m => ({ default: m.ProfilePage })));
+const EmployeesPage = lazy(() => import('../pages/employees/EmployeesPage').then(m => ({ default: m.EmployeesPage })));
+const DepartmentsPage = lazy(() => import('../pages/departments/DepartmentsPage').then(m => ({ default: m.DepartmentsPage })));
+const SettingsPage = lazy(() => import('../pages/settings/SettingsPage').then(m => ({ default: m.SettingsPage })));
+const IntegrationsPage = lazy(() => import('../pages/integrations/IntegrationsPage').then(m => ({ default: m.IntegrationsPage })));
+const NotFoundPage = lazy(() => import('../pages/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
+
+const PageLoader = () => (
+  <div className="flex items-center justify-center min-h-[60vh]">
+    <Spinner size="lg" />
+  </div>
+);
 
 export const AppRoutes: React.FC = () => {
   return (
-    <Routes>
-      {/* Public Auth Routes */}
-      <Route path="/login" element={<LoginPage />} />
+    <Suspense fallback={<PageLoader />}>
+      <Routes>
+        {/* Public Auth Routes */}
+        <Route path="/login" element={<LoginPage />} />
 
-      {/* Protected Main Application Routes */}
-      <Route element={<ProtectedRoute />}>
-        <Route element={<AppLayout />}>
-          <Route path="/" element={<DashboardPage />} />
-          <Route path="/projects" element={<ProjectsPage />} />
-          <Route path="/projects/:id" element={<ProjectDetailsPage />} />
-          <Route path="/tasks" element={<TasksPage />} />
-          <Route path="/leave" element={<LeavePage />} />
-          <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/settings" element={<SettingsPage />} />
+        {/* Protected Main Application Routes */}
+        <Route element={<ProtectedRoute />}>
+          <Route element={<AppLayout />}>
+            <Route path="/" element={<DashboardPage />} />
+            <Route path="/projects" element={<ProjectsPage />} />
+            <Route path="/projects/:id" element={<ProjectDetailsPage />} />
+            <Route path="/tasks" element={<TasksPage />} />
+            <Route path="/leave" element={<LeavePage />} />
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/settings" element={<SettingsPage />} />
 
-          {/* Manager & Admin Routes */}
-          <Route element={<RoleRoute allowedRoles={['ADMIN', 'MANAGER']} />}>
-            <Route path="/approvals" element={<ApprovalsPage />} />
-            <Route path="/analytics" element={<AnalyticsPage />} />
-          </Route>
+            {/* Manager & Admin Routes */}
+            <Route element={<RoleRoute allowedRoles={['ADMIN', 'MANAGER']} />}>
+              <Route path="/approvals" element={<ApprovalsPage />} />
+              <Route path="/analytics" element={<AnalyticsPage />} />
+            </Route>
 
-          {/* Admin Only Routes */}
-          <Route element={<RoleRoute allowedRoles={['ADMIN']} />}>
-            <Route path="/employees" element={<EmployeesPage />} />
-            <Route path="/departments" element={<DepartmentsPage />} />
-            <Route path="/integrations" element={<IntegrationsPage />} />
+            {/* Admin Only Routes */}
+            <Route element={<RoleRoute allowedRoles={['ADMIN']} />}>
+              <Route path="/employees" element={<EmployeesPage />} />
+              <Route path="/departments" element={<DepartmentsPage />} />
+              <Route path="/integrations" element={<IntegrationsPage />} />
+            </Route>
           </Route>
         </Route>
-      </Route>
 
-      {/* 404 Route */}
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+        {/* 404 Route */}
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </Suspense>
   );
 };
