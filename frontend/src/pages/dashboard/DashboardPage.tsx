@@ -252,12 +252,19 @@ export const DashboardPage: React.FC = () => {
              </div>
           </div>
 
-          <div className="flex items-center gap-2 mt-4">
-            <button className="w-10 h-10 rounded-full bg-slate-900 text-white flex items-center justify-center shrink-0 hover:bg-black transition-colors">
+          <div className="flex items-center gap-2 mt-4 pt-2">
+            <button 
+              className="w-10 h-10 rounded-full bg-slate-900 text-white flex items-center justify-center shrink-0 hover:bg-black transition-colors shadow-xs"
+              title="Share report"
+            >
               <Share2 className="w-4 h-4" />
             </button>
-            <button className="flex-1 h-10 rounded-full border border-slate-200 flex items-center justify-center gap-2 text-xs font-bold text-slate-800 hover:bg-slate-50 transition-colors">
-              Download Report <Download className="w-3.5 h-3.5" />
+            <button 
+              onClick={() => window.print()}
+              className="flex-1 h-10 px-3 rounded-full border border-slate-200/90 bg-white flex items-center justify-center gap-1.5 text-[11px] font-bold text-slate-900 hover:bg-slate-50 transition-colors shadow-2xs whitespace-nowrap min-w-0"
+            >
+              <span className="truncate">Download Report</span>
+              <Download className="w-3.5 h-3.5 shrink-0 text-slate-700" />
             </button>
           </div>
         </div>
