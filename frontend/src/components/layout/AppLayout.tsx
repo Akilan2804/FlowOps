@@ -8,46 +8,45 @@ export const AppLayout: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <div className="flex h-screen bg-[#f8fafc] dark:bg-[#030712] overflow-hidden selection:bg-brand-500/30 selection:text-brand-500">
+    <div className="flex items-center justify-center h-screen bg-[#e8e9eb] p-4 sm:p-6 lg:p-8 overflow-hidden font-sans text-slate-900 selection:bg-black selection:text-white relative">
       
-      {/* Background Mesh for Dark Mode */}
-      <div className="hidden dark:block fixed inset-0 pointer-events-none z-0">
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-brand-600/10 rounded-full blur-[120px]" />
-        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-purple-600/10 rounded-full blur-[120px]" />
+      {/* Background Mesh */}
+      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-[20%] -left-[10%] w-[70%] h-[70%] bg-white/60 blur-[100px] rounded-full" />
+        <div className="absolute top-[40%] -right-[20%] w-[60%] h-[60%] bg-white/40 blur-[120px] rounded-full" />
+        <div className="absolute -bottom-[20%] left-[20%] w-[50%] h-[50%] bg-slate-200/50 blur-[100px] rounded-full" />
       </div>
 
-      {/* Floating Desktop Sidebar */}
-      <div className="hidden md:flex flex-col h-full shrink-0 p-4 z-10">
-        <Sidebar />
-      </div>
-
-      {/* Mobile Sidebar Overlay */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 md:hidden flex">
-          <div
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm"
-            onClick={() => setMobileMenuOpen(false)}
-          />
-          <div className="relative flex-1 max-w-xs w-full p-4 z-50 h-full animate-fade-in">
-            <button
-              onClick={() => setMobileMenuOpen(false)}
-              className="absolute top-6 right-6 p-1.5 bg-white/10 rounded-full text-white hover:bg-white/20 transition-colors"
-            >
-              <X className="w-4 h-4" />
-            </button>
-            <Sidebar onCloseMobile={() => setMobileMenuOpen(false)} />
-          </div>
+      {/* Main Glass App Container */}
+      <div className="relative z-10 w-full h-full max-w-[1600px] mx-auto bg-white/40 backdrop-blur-3xl border border-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.04)] rounded-[2.5rem] flex overflow-hidden">
+        
+        {/* Sidebar */}
+        <div className="hidden md:flex flex-col h-full shrink-0 w-[240px] border-r border-white/30">
+          <Sidebar />
         </div>
-      )}
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative z-10">
-        <Header onOpenMobileMenu={() => setMobileMenuOpen(true)} />
-        <main className="flex-1 overflow-y-auto px-4 pb-4 sm:px-6 sm:pb-6 lg:px-8 lg:pb-8 pt-4">
-          <div className="max-w-7xl mx-auto animate-fade-in">
-            <Outlet />
+        {/* Mobile Sidebar Overlay */}
+        {mobileMenuOpen && (
+          <div className="fixed inset-0 z-50 md:hidden flex">
+            <div className="fixed inset-0 bg-slate-900/20 backdrop-blur-md" onClick={() => setMobileMenuOpen(false)} />
+            <div className="relative flex-1 max-w-[260px] w-full h-full bg-white/80 backdrop-blur-2xl z-50 p-4">
+              <button onClick={() => setMobileMenuOpen(false)} className="absolute top-6 right-6 p-2 bg-black text-white rounded-full">
+                <X className="w-4 h-4" />
+              </button>
+              <Sidebar onCloseMobile={() => setMobileMenuOpen(false)} />
+            </div>
           </div>
-        </main>
+        )}
+
+        {/* Main Content */}
+        <div className="flex-1 flex flex-col min-w-0 h-full relative">
+          <Header onOpenMobileMenu={() => setMobileMenuOpen(true)} />
+          <main className="flex-1 overflow-y-auto px-6 pb-6 lg:px-10 lg:pb-10 pt-4">
+            <div className="max-w-7xl mx-auto h-full animate-fade-in">
+              <Outlet />
+            </div>
+          </main>
+        </div>
       </div>
     </div>
   );
