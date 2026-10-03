@@ -56,7 +56,6 @@ export const ProfilePage: React.FC = () => {
     const file = e.target.files?.[0];
     if (!file || !profile) return;
 
-    // Validate file type and size
     if (!file.type.startsWith('image/')) {
       setMessage({ text: 'Please select an image file.', type: 'error' });
       return;
@@ -70,7 +69,6 @@ export const ProfilePage: React.FC = () => {
       setUploadingPhoto(true);
       setMessage(null);
 
-      // Upload to Supabase Storage
       const fileExt = file.name.split('.').pop();
       const fileName = `${profile.id}-${Date.now()}.${fileExt}`;
       const filePath = `avatars/${fileName}`;
@@ -81,14 +79,12 @@ export const ProfilePage: React.FC = () => {
 
       if (uploadError) throw uploadError;
 
-      // Get public URL
       const { data: urlData } = supabase.storage
         .from('avatars')
         .getPublicUrl(filePath);
 
       const avatarUrl = urlData.publicUrl;
 
-      // Save to backend
       const res = await api.put<User>('/profile', { avatarUrl });
       setProfile(res.data);
       setMessage({ text: 'Profile photo updated!', type: 'success' });
@@ -97,7 +93,6 @@ export const ProfilePage: React.FC = () => {
       setMessage({ text: 'Failed to upload photo: ' + (err.message || 'Unknown error'), type: 'error' });
     } finally {
       setUploadingPhoto(false);
-      // Reset file input
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
   };
@@ -113,7 +108,7 @@ export const ProfilePage: React.FC = () => {
         jobTitle,
       });
       setProfile(res.data);
-      await refreshUser(); // update sidebar name immediately
+      await refreshUser();
       setMessage({ text: 'Profile updated successfully!', type: 'success' });
     } catch (err: any) {
       setMessage({ text: 'Failed to update profile: ' + err.message, type: 'error' });
@@ -129,8 +124,8 @@ export const ProfilePage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">User Profile</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">View and update your personal credentials and activity history</p>
+        <h1 className="text-2xl font-display font-bold text-slate-900">User Profile</h1>
+        <p className="text-sm text-slate-500">View and update your personal credentials and activity history</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -146,14 +141,13 @@ export const ProfilePage: React.FC = () => {
                   <img
                     src={profile.avatarUrl}
                     alt={profile.fullName}
-                    className="w-20 h-20 rounded-full object-cover shadow-md ring-2 ring-brand-500/30"
+                    className="w-20 h-20 rounded-full object-cover shadow-md ring-2 ring-slate-200"
                   />
                 ) : (
-                  <div className="w-20 h-20 rounded-full bg-brand-600 text-white text-2xl font-bold flex items-center justify-center shadow-md">
+                  <div className="w-20 h-20 rounded-full bg-slate-900 text-white text-2xl font-bold flex items-center justify-center shadow-md">
                     {initials}
                   </div>
                 )}
-                {/* Camera overlay on hover */}
                 <div className="absolute inset-0 rounded-full bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                   {uploadingPhoto ? (
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -161,7 +155,6 @@ export const ProfilePage: React.FC = () => {
                     <Camera className="w-6 h-6 text-white" />
                   )}
                 </div>
-                {/* Hidden file input */}
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -173,13 +166,13 @@ export const ProfilePage: React.FC = () => {
 
               <div className="text-center sm:text-left space-y-1">
                 <div className="flex items-center justify-center sm:justify-start gap-2">
-                  <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">{profile?.fullName}</h2>
+                  <h2 className="text-xl font-bold text-slate-900">{profile?.fullName}</h2>
                   <Badge variant={profile?.role === 'ADMIN' ? 'danger' : profile?.role === 'MANAGER' ? 'purple' : 'info'}>
                     {profile?.role}
                   </Badge>
                 </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400">{profile?.email}</p>
-                <p className="text-xs font-semibold text-brand-600 dark:text-brand-400">{profile?.jobTitle || 'Team Member'}</p>
+                <p className="text-xs font-semibold text-slate-500">{profile?.email}</p>
+                <p className="text-xs font-bold text-slate-900">{profile?.jobTitle || 'Team Member'}</p>
               </div>
             </div>
           </Card>
@@ -187,10 +180,10 @@ export const ProfilePage: React.FC = () => {
           {/* Edit Form */}
           <Card title="Edit Personal Information">
             {message && (
-              <div className={`mb-4 p-3 rounded-lg text-xs font-medium border ${
+              <div className={`mb-4 p-3 rounded-xl text-xs font-bold border ${
                 message.type === 'success'
-                  ? 'bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-300 border-green-200 dark:border-green-800'
-                  : 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800'
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                  : 'bg-rose-50 text-rose-800 border-rose-200'
               }`}>
                 {message.text}
               </div>

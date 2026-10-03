@@ -52,8 +52,8 @@ export const ApprovalsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Approval Workflow Queue</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">Review pending operational and administrative approval requests</p>
+        <h1 className="text-2xl font-display font-bold text-slate-900">Approval Workflow Queue</h1>
+        <p className="text-sm text-slate-500">Review pending operational and administrative approval requests</p>
       </div>
 
       {loading ? (
@@ -62,7 +62,7 @@ export const ApprovalsPage: React.FC = () => {
         <EmptyState
           title="No pending approvals"
           description="All approval requests have been processed."
-          icon={<FileCheck className="w-12 h-12 text-slate-300 dark:text-slate-600" />}
+          icon={<FileCheck className="w-12 h-12 text-slate-300" />}
         />
       ) : (
         <div className="space-y-4">
@@ -73,8 +73,8 @@ export const ApprovalsPage: React.FC = () => {
                   <Badge variant={getStatusVariant(req.status)}>{req.status}</Badge>
                   <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">{req.type}</span>
                 </div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Request from {req.requesterName}</h3>
-                {req.notes && <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{req.notes}</p>}
+                <h3 className="text-base font-bold text-slate-900">Request from {req.requesterName}</h3>
+                {req.notes && <p className="text-xs text-slate-500 mt-1">{req.notes}</p>}
                 <p className="text-[11px] text-slate-400 mt-2">Submitted on {new Date(req.createdAt).toLocaleDateString()}</p>
               </div>
 

@@ -9,7 +9,7 @@ import { Modal } from '../../components/ui/Modal';
 import { Badge } from '../../components/ui/Badge';
 import { Spinner } from '../../components/ui/Spinner';
 import { EmptyState } from '../../components/ui/EmptyState';
-import { UserPlus, Search, Edit3, Trash2, Mail, Phone, Building2 } from 'lucide-react';
+import { UserPlus, Search, Edit3, Trash2 } from 'lucide-react';
 
 export const EmployeesPage: React.FC = () => {
   const [users, setUsers] = useState<User[]>([]);
@@ -130,8 +130,8 @@ export const EmployeesPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Employee Management</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">Manage employee accounts, roles, and departments</p>
+          <h1 className="text-2xl font-display font-bold text-slate-900">Employee Management</h1>
+          <p className="text-sm text-slate-500">Manage employee accounts, roles, and departments</p>
         </div>
         <Button icon={<UserPlus className="w-4 h-4" />} onClick={() => { resetForm(); setIsAddModalOpen(true); }}>
           Add Employee
@@ -163,58 +163,58 @@ export const EmployeesPage: React.FC = () => {
         <Card className="p-0 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400 uppercase text-[11px] font-semibold border-b border-slate-200 dark:border-slate-700/60">
+              <thead className="bg-slate-50 text-slate-500 uppercase text-[11px] font-bold border-b border-slate-200/80">
                 <tr>
-                  <th className="py-3.5 px-4">Employee</th>
-                  <th className="py-3.5 px-4">Role</th>
-                  <th className="py-3.5 px-4">Department</th>
-                  <th className="py-3.5 px-4">Title</th>
-                  <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-4 text-right">Actions</th>
+                  <th className="py-4 px-5">Employee</th>
+                  <th className="py-4 px-5">Role</th>
+                  <th className="py-4 px-5">Department</th>
+                  <th className="py-4 px-5">Title</th>
+                  <th className="py-4 px-5">Status</th>
+                  <th className="py-4 px-5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-700/50">
+              <tbody className="divide-y divide-slate-100">
                 {users.map((u) => (
-                  <tr key={u.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-700/20">
-                    <td className="py-3.5 px-4">
+                  <tr key={u.id} className="hover:bg-slate-50/80 transition-colors">
+                    <td className="py-4 px-5">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-brand-100 dark:bg-brand-900 text-brand-700 dark:text-brand-300 font-semibold flex items-center justify-center text-sm border border-brand-200 dark:border-brand-800">
+                        <div className="w-9 h-9 rounded-full bg-slate-900 text-white font-bold flex items-center justify-center text-sm border border-slate-200">
                           {u.avatarUrl ? <img src={u.avatarUrl} alt={u.fullName} className="w-full h-full rounded-full object-cover" /> : u.fullName.charAt(0)}
                         </div>
                         <div>
-                          <p className="font-semibold text-slate-900 dark:text-slate-100">{u.fullName}</p>
-                          <p className="text-xs text-slate-500 dark:text-slate-400">{u.email}</p>
+                          <p className="font-bold text-slate-900">{u.fullName}</p>
+                          <p className="text-xs text-slate-500">{u.email}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="py-3.5 px-4">
+                    <td className="py-4 px-5">
                       <Badge variant={u.role === 'ADMIN' ? 'danger' : u.role === 'MANAGER' ? 'purple' : 'info'}>
                         {u.role}
                       </Badge>
                     </td>
-                    <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300">
+                    <td className="py-4 px-5 font-semibold text-slate-700">
                       {u.departmentName || '—'}
                     </td>
-                    <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300">
+                    <td className="py-4 px-5 text-slate-600">
                       {u.jobTitle || '—'}
                     </td>
-                    <td className="py-3.5 px-4">
+                    <td className="py-4 px-5">
                       <Badge variant={u.status === 'ACTIVE' ? 'success' : 'danger'}>
                         {u.status}
                       </Badge>
                     </td>
-                    <td className="py-3.5 px-4 text-right">
+                    <td className="py-4 px-5 text-right">
                       <div className="flex items-center justify-end gap-2">
                         <button
                           onClick={() => openEditModal(u)}
-                          className="p-1.5 text-slate-500 hover:text-brand-600 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700"
+                          className="p-1.5 text-slate-400 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors"
                           title="Edit"
                         >
                           <Edit3 className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => handleDeleteUser(u)}
-                          className="p-1.5 text-slate-500 hover:text-red-600 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700"
+                          className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-slate-100 transition-colors"
                           title="Deactivate"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -256,7 +256,7 @@ export const EmployeesPage: React.FC = () => {
           <Input label="Job Title" value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} placeholder="Software Engineer" />
           <Input label="Phone Number" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+1 (555) 000-0000" />
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-700">
+          <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
             <Button variant="secondary" onClick={() => setIsAddModalOpen(false)}>Cancel</Button>
             <Button type="submit" isLoading={formLoading}>Create Employee</Button>
           </div>
@@ -289,7 +289,7 @@ export const EmployeesPage: React.FC = () => {
           <Input label="Job Title" value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} />
           <Input label="Phone Number" value={phone} onChange={(e) => setPhone(e.target.value)} />
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-700">
+          <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
             <Button variant="secondary" onClick={() => setIsEditModalOpen(false)}>Cancel</Button>
             <Button type="submit" isLoading={formLoading}>Save Changes</Button>
           </div>

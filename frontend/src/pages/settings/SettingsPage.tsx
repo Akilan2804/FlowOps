@@ -6,7 +6,7 @@ import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Spinner } from '../../components/ui/Spinner';
-import { Sun, Moon, Bell, Lock, Shield, Save } from 'lucide-react';
+import { Sun, Moon, Lock, Shield, Save } from 'lucide-react';
 
 export const SettingsPage: React.FC = () => {
   const { theme, setTheme } = useTheme();
@@ -74,51 +74,51 @@ export const SettingsPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Settings & Preferences</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">Configure workspace theme, notification rules, and security options</p>
+        <h1 className="text-2xl font-display font-bold text-slate-900">Settings & Preferences</h1>
+        <p className="text-sm text-slate-500">Configure workspace theme, notification rules, and security options</p>
       </div>
 
       {message && (
-        <div className="p-3 bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 rounded-lg text-xs font-medium border border-brand-200 dark:border-brand-800">
+        <div className="p-3 bg-emerald-50 text-emerald-800 rounded-xl text-xs font-bold border border-emerald-200">
           {message}
         </div>
       )}
 
       {/* THEME PREFERENCES */}
       <Card title="Theme Preferences">
-        <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">Choose your visual theme preference for FlowOps.</p>
+        <p className="text-xs font-medium text-slate-500 mb-4">Choose your visual theme preference for FlowOps.</p>
         <div className="grid grid-cols-2 gap-4">
           <div
             onClick={() => handleThemeChange('light')}
-            className={`p-4 rounded-xl border-2 flex items-center gap-3 cursor-pointer transition-all ${
+            className={`p-4 rounded-2xl border-2 flex items-center gap-3 cursor-pointer transition-all ${
               theme === 'light'
-                ? 'border-brand-600 bg-brand-50/50 dark:bg-slate-800'
-                : 'border-slate-200 dark:border-slate-700 hover:border-slate-300'
+                ? 'border-slate-900 bg-slate-50'
+                : 'border-slate-200 hover:border-slate-300'
             }`}
           >
-            <div className="p-2.5 bg-amber-100 text-amber-600 rounded-lg">
+            <div className="p-2.5 bg-slate-900 text-white rounded-xl">
               <Sun className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">Light Mode</h4>
-              <p className="text-[11px] text-slate-500">Default clean B2B interface</p>
+              <h4 className="text-sm font-bold text-slate-900">Light Mode</h4>
+              <p className="text-[11px] text-slate-500 font-medium">Sleek B2B light interface</p>
             </div>
           </div>
 
           <div
             onClick={() => handleThemeChange('dark')}
-            className={`p-4 rounded-xl border-2 flex items-center gap-3 cursor-pointer transition-all ${
+            className={`p-4 rounded-2xl border-2 flex items-center gap-3 cursor-pointer transition-all ${
               theme === 'dark'
-                ? 'border-brand-500 bg-slate-800 text-white'
-                : 'border-slate-200 dark:border-slate-700 hover:border-slate-300'
+                ? 'border-slate-900 bg-slate-900 text-white'
+                : 'border-slate-200 hover:border-slate-300'
             }`}
           >
-            <div className="p-2.5 bg-slate-700 text-slate-200 rounded-lg">
+            <div className="p-2.5 bg-slate-800 text-white rounded-xl">
               <Moon className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">Dark Mode</h4>
-              <p className="text-[11px] text-slate-400">High contrast dark color scheme</p>
+              <h4 className="text-sm font-bold text-slate-900">Dark Mode</h4>
+              <p className="text-[11px] text-slate-400 font-medium">Dark color scheme</p>
             </div>
           </div>
         </div>
@@ -126,56 +126,56 @@ export const SettingsPage: React.FC = () => {
 
       {/* NOTIFICATION PREFERENCES */}
       <Card title="Notification Preferences">
-        <div className="space-y-4 divide-y divide-slate-100 dark:divide-slate-700/50">
+        <div className="space-y-4 divide-y divide-slate-100">
           <div className="flex items-center justify-between pt-3">
             <div>
-              <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Task Assignments</h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Receive alerts when assigned to a new task</p>
+              <h4 className="text-sm font-bold text-slate-900">Task Assignments</h4>
+              <p className="text-xs text-slate-500">Receive alerts when assigned to a new task</p>
             </div>
             <input
               type="checkbox"
               checked={settings?.notificationTaskAssigned}
               onChange={() => handleToggleSetting('notificationTaskAssigned')}
-              className="w-4 h-4 rounded text-brand-600 focus:ring-brand-500"
+              className="w-4 h-4 rounded text-slate-900 focus:ring-slate-900 cursor-pointer"
             />
           </div>
 
           <div className="flex items-center justify-between pt-3">
             <div>
-              <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Project Status Updates</h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Get notified when project status or members change</p>
+              <h4 className="text-sm font-bold text-slate-900">Project Status Updates</h4>
+              <p className="text-xs text-slate-500">Get notified when project status or members change</p>
             </div>
             <input
               type="checkbox"
               checked={settings?.notificationProjectUpdates}
               onChange={() => handleToggleSetting('notificationProjectUpdates')}
-              className="w-4 h-4 rounded text-brand-600 focus:ring-brand-500"
+              className="w-4 h-4 rounded text-slate-900 focus:ring-slate-900 cursor-pointer"
             />
           </div>
 
           <div className="flex items-center justify-between pt-3">
             <div>
-              <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Deadline Reminders</h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Alerts for upcoming and overdue deadlines</p>
+              <h4 className="text-sm font-bold text-slate-900">Deadline Reminders</h4>
+              <p className="text-xs text-slate-500">Alerts for upcoming and overdue deadlines</p>
             </div>
             <input
               type="checkbox"
               checked={settings?.notificationDeadlineReminders}
               onChange={() => handleToggleSetting('notificationDeadlineReminders')}
-              className="w-4 h-4 rounded text-brand-600 focus:ring-brand-500"
+              className="w-4 h-4 rounded text-slate-900 focus:ring-slate-900 cursor-pointer"
             />
           </div>
 
           <div className="flex items-center justify-between pt-3">
             <div>
-              <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Approval Updates</h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Receive notifications on leave/approval request decisions</p>
+              <h4 className="text-sm font-bold text-slate-900">Approval Updates</h4>
+              <p className="text-xs text-slate-500">Receive notifications on leave/approval request decisions</p>
             </div>
             <input
               type="checkbox"
               checked={settings?.notificationApprovalUpdates}
               onChange={() => handleToggleSetting('notificationApprovalUpdates')}
-              className="w-4 h-4 rounded text-brand-600 focus:ring-brand-500"
+              className="w-4 h-4 rounded text-slate-900 focus:ring-slate-900 cursor-pointer"
             />
           </div>
         </div>

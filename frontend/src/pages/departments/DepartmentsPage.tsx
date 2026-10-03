@@ -97,8 +97,8 @@ export const DepartmentsPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Departments</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">Organize your workforce into functional teams</p>
+          <h1 className="text-2xl font-display font-bold text-slate-900">Departments</h1>
+          <p className="text-sm text-slate-500">Organize your workforce into functional teams</p>
         </div>
         <Button icon={<Plus className="w-4 h-4" />} onClick={openCreateModal}>
           Create Department
@@ -119,38 +119,38 @@ export const DepartmentsPage: React.FC = () => {
             <Card key={dept.id} className="flex flex-col justify-between">
               <div>
                 <div className="flex items-start justify-between gap-3 mb-3">
-                  <div className="p-2.5 bg-brand-50 dark:bg-brand-950/50 text-brand-600 dark:text-brand-400 rounded-xl">
+                  <div className="p-3 bg-slate-100 text-slate-900 rounded-2xl">
                     <Building2 className="w-6 h-6" />
                   </div>
                   <div className="flex gap-1">
                     <button
                       onClick={() => openEditModal(dept)}
-                      className="p-1.5 text-slate-400 hover:text-brand-600 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700"
+                      className="p-1.5 text-slate-400 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors"
                     >
                       <Edit3 className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => handleDelete(dept)}
-                      className="p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700"
+                      className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-slate-100 transition-colors"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
 
-                <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">{dept.name}</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+                <h3 className="text-lg font-bold text-slate-900">{dept.name}</h3>
+                <p className="text-xs text-slate-500 mt-1 line-clamp-2">
                   {dept.description || 'No description provided.'}
                 </p>
               </div>
 
-              <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
-                <span className="flex items-center gap-1.5 font-medium">
+              <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                <span className="flex items-center gap-1.5 font-semibold">
                   <Users className="w-4 h-4 text-slate-400" />
                   {dept.memberCount} Members
                 </span>
                 <span>
-                  Head: <strong className="text-slate-800 dark:text-slate-200">{dept.headName || 'Unassigned'}</strong>
+                  Head: <strong className="text-slate-900">{dept.headName || 'Unassigned'}</strong>
                 </span>
               </div>
             </Card>
@@ -173,7 +173,7 @@ export const DepartmentsPage: React.FC = () => {
             ]}
           />
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-700">
+          <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
             <Button variant="secondary" onClick={() => setIsModalOpen(false)}>Cancel</Button>
             <Button type="submit" isLoading={formLoading}>{selectedDept ? 'Save Changes' : 'Create'}</Button>
           </div>

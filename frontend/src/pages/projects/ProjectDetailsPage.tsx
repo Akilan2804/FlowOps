@@ -1,24 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { api } from '../../services/api';
-import { Project, Task, ActivityLog, User } from '../../types';
+import { Project, Task, ActivityLog } from '../../types';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
-import { Button } from '../../components/ui/Button';
 import { Spinner } from '../../components/ui/Spinner';
 import { ActivityTimeline } from '../../components/activity/ActivityTimeline';
 import { TaskDetailsDrawer } from '../../components/tasks/TaskDetailsDrawer';
-import {
-  ArrowLeft,
-  Calendar,
-  UserCheck,
-  CheckSquare,
-  Clock,
-  Plus,
-  Users,
-  ListTodo,
-  Activity,
-} from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 export const ProjectDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -67,7 +56,7 @@ export const ProjectDetailsPage: React.FC = () => {
   };
 
   if (loading) return <Spinner size="lg" />;
-  if (!project) return <p className="text-center py-8">Project not found.</p>;
+  if (!project) return <p className="text-center py-8 font-semibold text-slate-500">Project not found.</p>;
 
   return (
     <div className="space-y-6">
@@ -75,7 +64,7 @@ export const ProjectDetailsPage: React.FC = () => {
       <div>
         <button
           onClick={() => navigate('/projects')}
-          className="flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 mb-3"
+          className="flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-slate-900 mb-3 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Projects
@@ -83,10 +72,10 @@ export const ProjectDetailsPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">{project.name}</h1>
+              <h1 className="text-2xl font-display font-bold text-slate-900">{project.name}</h1>
               <Badge variant={getStatusVariant(project.status)}>{project.status.replace('_', ' ')}</Badge>
             </div>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{project.description || 'No description provided.'}</p>
+            <p className="text-sm text-slate-500 mt-1">{project.description || 'No description provided.'}</p>
           </div>
         </div>
       </div>
@@ -94,22 +83,22 @@ export const ProjectDetailsPage: React.FC = () => {
       {/* OVERVIEW STATS */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="p-4">
-          <p className="text-xs text-slate-500 dark:text-slate-400 uppercase font-semibold">Manager</p>
-          <p className="text-base font-bold text-slate-900 dark:text-slate-100 mt-1">{project.managerName || 'Unassigned'}</p>
+          <p className="text-xs text-slate-400 uppercase font-bold tracking-wider">Manager</p>
+          <p className="text-base font-bold text-slate-900 mt-1">{project.managerName || 'Unassigned'}</p>
         </Card>
         <Card className="p-4">
-          <p className="text-xs text-slate-500 dark:text-slate-400 uppercase font-semibold">Timeline</p>
-          <p className="text-xs font-bold text-slate-900 dark:text-slate-100 mt-1">
+          <p className="text-xs text-slate-400 uppercase font-bold tracking-wider">Timeline</p>
+          <p className="text-xs font-bold text-slate-900 mt-1">
             {project.startDate || 'TBD'} → {project.endDate || 'TBD'}
           </p>
         </Card>
         <Card className="p-4">
-          <p className="text-xs text-slate-500 dark:text-slate-400 uppercase font-semibold">Progress</p>
-          <p className="text-base font-bold text-brand-600 dark:text-brand-400 mt-1">{project.progress}%</p>
+          <p className="text-xs text-slate-400 uppercase font-bold tracking-wider">Progress</p>
+          <p className="text-base font-bold text-slate-900 mt-1">{project.progress}%</p>
         </Card>
         <Card className="p-4">
-          <p className="text-xs text-slate-500 dark:text-slate-400 uppercase font-semibold">Tasks Completed</p>
-          <p className="text-base font-bold text-slate-900 dark:text-slate-100 mt-1">
+          <p className="text-xs text-slate-400 uppercase font-bold tracking-wider">Tasks Completed</p>
+          <p className="text-base font-bold text-slate-900 mt-1">
             {project.completedTasks} / {project.activeTasks + project.completedTasks}
           </p>
         </Card>
@@ -124,15 +113,15 @@ export const ProjectDetailsPage: React.FC = () => {
             {tasks.length === 0 ? (
               <p className="text-xs text-slate-400 text-center py-4">No tasks in this project yet.</p>
             ) : (
-              <div className="divide-y divide-slate-100 dark:divide-slate-700/50">
+              <div className="divide-y divide-slate-100">
                 {tasks.map((t) => (
                   <div
                     key={t.id}
                     onClick={() => { setSelectedTaskId(t.id); setIsDrawerOpen(true); }}
-                    className="py-3 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-700/20 px-2 rounded-lg cursor-pointer transition-colors"
+                    className="py-3.5 flex items-center justify-between hover:bg-slate-50 px-3 rounded-xl cursor-pointer transition-colors"
                   >
                     <div>
-                      <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{t.title}</h4>
+                      <h4 className="text-sm font-bold text-slate-900">{t.title}</h4>
                       <p className="text-xs text-slate-400 mt-0.5">Assignee: {t.assigneeName || 'Unassigned'}</p>
                     </div>
                     <div className="flex items-center gap-2">
@@ -150,13 +139,13 @@ export const ProjectDetailsPage: React.FC = () => {
           <Card title="Team Members">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {project.members?.map((m) => (
-                <div key={m.id} className="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-900/40 rounded-xl border border-slate-100 dark:border-slate-700/50">
-                  <div className="w-8 h-8 rounded-full bg-brand-100 dark:bg-brand-900 text-brand-700 font-semibold flex items-center justify-center text-xs">
+                <div key={m.id} className="flex items-center gap-3 p-3 bg-slate-50 rounded-2xl border border-slate-100">
+                  <div className="w-8 h-8 rounded-full bg-slate-900 text-white font-bold flex items-center justify-center text-xs">
                     {m.fullName.charAt(0)}
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">{m.fullName}</p>
-                    <p className="text-[10px] text-slate-400">{m.role} • {m.departmentName || 'General'}</p>
+                    <p className="text-xs font-bold text-slate-900">{m.fullName}</p>
+                    <p className="text-[10px] text-slate-400 font-semibold">{m.role} • {m.departmentName || 'General'}</p>
                   </div>
                 </div>
               ))}
