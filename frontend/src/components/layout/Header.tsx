@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, Search, Plus, X, Briefcase, CheckSquare, Users, LayoutDashboard, Command } from 'lucide-react';
+import { Menu, Search, Plus, X, Briefcase, CheckSquare, Users, LayoutDashboard } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { NotificationCenter } from '../notifications/NotificationCenter';
 import { useNavigate } from 'react-router-dom';
@@ -63,13 +63,10 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
 
           <button 
             onClick={() => setIsSearchOpen(true)}
-            className="h-10 bg-white rounded-full flex items-center gap-2 px-3 text-slate-500 shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:shadow-[0_4px_15px_rgba(0,0,0,0.05)] transition-all cursor-pointer"
-            title="Search FlowOps (Ctrl+K)"
+            className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-slate-700 shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:shadow-[0_4px_15px_rgba(0,0,0,0.08)] transition-all cursor-pointer"
+            title="Search FlowOps"
           >
-            <Search className="w-[18px] h-[18px] text-slate-700" strokeWidth={2.5} />
-            <span className="hidden md:inline-flex items-center gap-1 text-[11px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200">
-              <Command className="w-3 h-3" /> K
-            </span>
+            <Search className="w-4 h-4 text-slate-700" strokeWidth={2.5} />
           </button>
 
           <div className="bg-white rounded-full shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center">
