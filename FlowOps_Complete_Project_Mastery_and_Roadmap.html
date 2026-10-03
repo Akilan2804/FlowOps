@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlowOps — Project Mastery, Roadmap & Technical Interview Vault</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        @page {
+            size: A4;
+            margin: 16mm 14mm 16mm 14mm;
+            @bottom-right {
+                content: counter(page);
+            }
+        }
+        
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: #0f172a;
+            background-color: #ffffff;
+            line-height: 1.6;
+            font-size: 13px;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 24px;
+            font-weight: 800;
+            color: #0f172a;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+            margin-top: 0;
+            margin-bottom: 20px;
+            letter-spacing: -0.5px;
+        }
+
+        h2 {
+            font-size: 17px;
+            font-weight: 700;
+            color: #1e293b;
+            border-bottom: 1px solid #cbd5e1;
+            padding-bottom: 6px;
+            margin-top: 28px;
+            margin-bottom: 14px;
+            letter-spacing: -0.3px;
+            page-break-after: avoid;
+        }
+
+        h3 {
+            font-size: 14px;
+            font-weight: 700;
+            color: #334155;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            page-break-after: avoid;
+        }
+
+        h4 {
+            font-size: 13px;
+            font-weight: 700;
+            color: #0284c7;
+            margin-top: 16px;
+            margin-bottom: 8px;
+            page-break-after: avoid;
+        }
+
+        p, li {
+            font-size: 12.5px;
+            color: #334155;
+            margin-bottom: 10px;
+        }
+
+        ul, ol {
+            padding-left: 20px;
+            margin-top: 6px;
+            margin-bottom: 12px;
+        }
+
+        li {
+            margin-bottom: 4px;
+        }
+
+        strong {
+            color: #0f172a;
+            font-weight: 600;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid #e2e8f0;
+            margin: 24px 0;
+        }
+
+        /* Blockquotes & Callouts */
+        blockquote {
+            background-color: #f8fafc;
+            border-left: 4px solid #0284c7;
+            margin: 12px 0;
+            padding: 10px 14px;
+            border-radius: 0 6px 6px 0;
+            font-size: 12px;
+            color: #1e293b;
+            page-break-inside: avoid;
+        }
+
+        blockquote p {
+            margin: 0 0 6px 0;
+            color: #1e293b;
+        }
+        blockquote p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0;
+            font-size: 11.5px;
+            page-break-inside: avoid;
+        }
+
+        th {
+            background-color: #0f172a;
+            color: #ffffff;
+            font-weight: 600;
+            text-align: left;
+            padding: 8px 10px;
+            border: 1px solid #0f172a;
+        }
+
+        td {
+            padding: 7px 10px;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            vertical-align: top;
+        }
+
+        tr:nth-child(even) td {
+            background-color: #f8fafc;
+        }
+
+        /* Code & Preformatted */
+        code {
+            font-family: 'Fira Code', monospace;
+            font-size: 11px;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            padding: 2px 5px;
+            border-radius: 4px;
+            border: 1px solid #e2e8f0;
+        }
+
+        pre {
+            background-color: #0f172a;
+            color: #f8fafc;
+            padding: 12px 14px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 14px 0;
+            page-break-inside: avoid;
+        }
+
+        pre code {
+            background-color: transparent;
+            color: #f8fafc;
+            border: none;
+            padding: 0;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        /* Header / Footer Branding */
+        .pdf-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid #0f172a;
+            padding-bottom: 12px;
+            margin-bottom: 24px;
+        }
+
+        .pdf-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 0;
+        }
+
+        .pdf-subtitle {
+            font-size: 11px;
+            color: #64748b;
+            font-weight: 500;
+            margin-top: 4px;
+        }
+
+        .pdf-badge {
+            background-color: #0f172a;
+            color: #ffffff;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+    <div class="pdf-header">
+        <div>
+            <div class="pdf-title">FlowOps Platform</div>
+            <div class="pdf-subtitle">Master Technical Documentation, Architecture Report & Interview Q&A Vault</div>
+        </div>
+        <div class="pdf-badge">Official Guide</div>
+    </div>
+    
+    <p>i # 🚀 FlowOps — Complete Technical Master Guide, Interview Vault &amp; Development Roadmap</p>
+<hr>
+<h2>📌 1. Executive Summary &amp; Project Overview</h2>
+<h3>What is FlowOps?</h3>
+<p><strong>FlowOps</strong> is a modern, enterprise-grade <strong>B2B Workforce &amp; Operations Management Platform</strong> designed to streamline organizational productivity. It combines task management, project tracking, employee &amp; department management, time-off/leave processing, performance analytics, and automated real-time integrations (Slack &amp; Supabase).</p>
+<h3>Core Capabilities Matrix</h3>
+<table>
+<thead>
+<tr>
+<th align="left">Module</th>
+<th align="left">Capabilities</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>Dashboard</strong></td>
+<td align="left">Executive overview with overall stats, weekly area trends, monthly radial progress, interactive goals, and instant CSV report exports.</td>
+</tr>
+<tr>
+<td align="left"><strong>Project Management</strong></td>
+<td align="left">Track multi-member projects, milestone progress bars, manager assignments, and task counts.</td>
+</tr>
+<tr>
+<td align="left"><strong>Kanban Task Board</strong></td>
+<td align="left">Drag-and-drop task status workflow (<code>To Do</code> → <code>In Progress</code> → <code>In Review</code> → <code>Completed</code>), priority badges, and drawer details.</td>
+</tr>
+<tr>
+<td align="left"><strong>Leave Management</strong></td>
+<td align="left">Employee leave requests (<code>Vacation</code>, <code>Sick</code>, <code>Personal</code>), automatic day calculations, and manager approval/rejection workflows.</td>
+</tr>
+<tr>
+<td align="left"><strong>Analytics &amp; Reports</strong></td>
+<td align="left">Real-time performance metrics using Recharts (priority breakdown, velocity trends, completion rates).</td>
+</tr>
+<tr>
+<td align="left"><strong>Real-Time Integrations</strong></td>
+<td align="left">Supabase PostgreSQL real-time listeners for instant in-app notification alerts + Slack Incoming Webhooks.</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>🏗️ 2. System Architecture &amp; Component Diagram</h2>
+<pre><code class="language-mermaid">graph TD
+    User([User Browser / Client])
+    
+    subgraph Frontend [&quot;Frontend (Vite + React + Tailwind)&quot;]
+        UI[React UI Components]
+        State[Auth &amp; Theme Context]
+        Router[React Router DOM]
+        RealtimeSub[Supabase Real-Time Client]
+    end
+    
+    subgraph Backend [&quot;Backend (Java Spring Boot on Render)&quot;]
+        Controller[REST Controllers /api/*]
+        Service[Service Layer Logic]
+        SlackService[Slack Integration Service]
+        Security[Spring Security &amp; JWT]
+    end
+    
+    subgraph Storage [&quot;Cloud Services &amp; Database&quot;]
+        DB[(Supabase PostgreSQL)]
+        StorageBucket[Supabase Avatars Bucket]
+        SlackAPI[Slack Incoming Webhooks]
+    end
+    
+    User --&gt; Frontend
+    UI --&gt; Controller
+    RealtimeSub -.-&gt; DB
+    Controller --&gt; Service
+    Service --&gt; DB
+    Service --&gt; StorageBucket
+    SlackService --&gt; SlackAPI
+</code></pre>
+<hr>
+<h2>💻 3. Technology Stack Breakdown (What, Where, Why, How, Which)</h2>
+<h3>A. Frontend Technology Stack</h3>
+<table>
+<thead>
+<tr>
+<th align="left">Technology</th>
+<th align="left">Where Used</th>
+<th align="left">Why Selected</th>
+<th align="left">How It Works</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>React 18</strong></td>
+<td align="left">Entire UI view layer (<code>frontend/src/</code>)</td>
+<td align="left">Declarative, component-based UI rendering with virtual DOM efficiency.</td>
+<td align="left">Manages state transitions and re-renders components reactively.</td>
+</tr>
+<tr>
+<td align="left"><strong>TypeScript</strong></td>
+<td align="left">Type definitions (<code>frontend/src/types/</code>)</td>
+<td align="left">Eliminates runtime errors with strict type checking.</td>
+<td align="left">Enforces interface contracts between frontend and Spring Boot REST payloads.</td>
+</tr>
+<tr>
+<td align="left"><strong>Vite</strong></td>
+<td align="left">Build tool &amp; Dev server</td>
+<td align="left">Fast Hot Module Replacement (HMR) and optimized Rollup production bundler.</td>
+<td align="left">Bundles JS/CSS into optimized vendor chunks (<code>vendor-react</code>, <code>vendor-recharts</code>).</td>
+</tr>
+<tr>
+<td align="left"><strong>Tailwind CSS</strong></td>
+<td align="left">Styling (<code>index.css</code> &amp; component classes)</td>
+<td align="left">Utility-first CSS for responsive, modern glassmorphic designs without stylesheet bloat.</td>
+<td align="left">Generates atomic CSS classes at build time.</td>
+</tr>
+<tr>
+<td align="left"><strong>Recharts</strong></td>
+<td align="left">Dashboard &amp; Analytics pages</td>
+<td align="left">Flexible SVG charting library tailored for React.</td>
+<td align="left">Renders responsive Area Charts, Radial Progress Bars, and Bar Charts.</td>
+</tr>
+<tr>
+<td align="left"><strong>@hello-pangea/dnd</strong></td>
+<td align="left">Kanban Task Board</td>
+<td align="left">Smooth drag-and-drop user experience for task status management.</td>
+<td align="left">Handles drag events, animations, and droppable column targets.</td>
+</tr>
+</tbody></table>
+<h3>B. Backend Technology Stack</h3>
+<table>
+<thead>
+<tr>
+<th align="left">Technology</th>
+<th align="left">Where Used</th>
+<th align="left">Why Selected</th>
+<th align="left">How It Works</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>Java 17 (LTS)</strong></td>
+<td align="left">Backend source (<code>backend/src/main/java/</code>)</td>
+<td align="left">High-performance, strongly-typed enterprise standard language.</td>
+<td align="left">Executes business logic, asynchronous task execution, and REST endpoints.</td>
+</tr>
+<tr>
+<td align="left"><strong>Spring Boot 3</strong></td>
+<td align="left">Application Framework</td>
+<td align="left">Rapid enterprise microservice scaffolding with built-in dependency injection.</td>
+<td align="left">Auto-configures HTTP servers, JPA repositories, and security filters.</td>
+</tr>
+<tr>
+<td align="left"><strong>Spring Data JPA</strong></td>
+<td align="left">Database Access Layer</td>
+<td align="left">Simplifies database operations without writing boilerplate SQL.</td>
+<td align="left">Maps Java entities (<code>User</code>, <code>Task</code>, <code>Project</code>) to PostgreSQL tables.</td>
+</tr>
+<tr>
+<td align="left"><strong>Spring Security &amp; JWT</strong></td>
+<td align="left">Authentication Layer</td>
+<td align="left">Industry-standard role-based access control (RBAC).</td>
+<td align="left">Intercepts HTTP requests, validates JWT tokens, and enforces role permissions (<code>ADMIN</code>, <code>MANAGER</code>, <code>EMPLOYEE</code>).</td>
+</tr>
+</tbody></table>
+<h3>C. Cloud Services &amp; Infrastructure</h3>
+<table>
+<thead>
+<tr>
+<th align="left">Service</th>
+<th align="left">Role in Project</th>
+<th align="left">Why Used</th>
+<th align="left">Setup Location</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>Supabase PostgreSQL</strong></td>
+<td align="left">Primary Database &amp; Real-Time BaaS</td>
+<td align="left">Free managed PostgreSQL database with real-time websocket subscriptions and object storage.</td>
+<td align="left">Cloud database connection string in Spring Boot + Supabase JS Client in React.</td>
+</tr>
+<tr>
+<td align="left"><strong>Render</strong></td>
+<td align="left">Live Hosting (Backend &amp; Frontend)</td>
+<td align="left">Seamless automatic GitHub CI/CD deployments for Docker/Java services and static frontend sites.</td>
+<td align="left">Connected directly to GitHub repository <code>main</code> branch.</td>
+</tr>
+<tr>
+<td align="left"><strong>Slack Webhooks</strong></td>
+<td align="left">Automated Notifications</td>
+<td align="left">Instant mobile/desktop channel notifications for team events.</td>
+<td align="left">Incoming Webhook URL saved in DB and dispatched via Spring <code>RestTemplate</code> / <code>CompletableFuture</code>.</td>
+</tr>
+<tr>
+<td align="left"><strong>GitHub</strong></td>
+<td align="left">Code Repository &amp; Version Control</td>
+<td align="left">Versioning, code collaboration, and triggering cloud deployment webhooks on <code>git push</code>.</td>
+<td align="left">Central remote repository <code>Akilan2804/FlowOps</code>.</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>🎯 4. Technical Interview Question &amp; Answer Vault</h2>
+<h3>Q1: &quot;Walk me through the architecture of FlowOps.&quot;</h3>
+<blockquote>
+<p><strong>Answer</strong>: FlowOps is structured as a decoupled full-stack architecture. The frontend is a React 18 single-page application built with TypeScript, Vite, and Tailwind CSS. The backend is a Spring Boot 3 Java service executing business logic and exposing RESTful endpoints. Data is persisted in a cloud-hosted Supabase PostgreSQL database. Real-time updates utilize Supabase&#39;s PostgreSQL listen/notify WebSocket protocol for instant browser notifications, while external channel alerts are pushed asynchronously to Slack via HTTP webhooks.</p>
+</blockquote>
+<h3>Q2: &quot;How did you implement real-time notifications in FlowOps?&quot;</h3>
+<blockquote>
+<p><strong>Answer</strong>: We implemented a dual notification pipeline:</p>
+<ol>
+<li><strong>In-App Notifications</strong>: The React frontend initializes a Supabase WebSocket listener (<code>supabase.channel(&#39;notifications-realtime&#39;)</code>). When a new record is inserted into the PostgreSQL <code>notifications</code> table, Supabase streams an instant payload to the subscriber, pulsing the bell icon and updating unread counts without page reloads.</li>
+<li><strong>External Slack Notifications</strong>: When an event occurs (e.g., a leave request submitted), Spring Boot&#39;s <code>SlackIntegrationService</code> executes an asynchronous non-blocking task that posts a structured JSON payload to the organization&#39;s Slack Webhook URL.</li>
+</ol>
+</blockquote>
+<h3>Q3: &quot;How is security and access control managed?&quot;</h3>
+<blockquote>
+<p><strong>Answer</strong>: Authentication and authorization are enforced across multiple layers:</p>
+<ul>
+<li><strong>Backend</strong>: Spring Security intercepts requests using a stateless JWT filter. Role-based routes use annotations like <code>@PreAuthorize(&quot;hasRole(&#39;ADMIN&#39;)&quot;)</code>.</li>
+<li><strong>Frontend</strong>: React <code>ProtectedRoute</code> and <code>RoleRoute</code> components inspect JWT user claims before rendering restricted pages like <code>/employees</code> or <code>/integrations</code>.</li>
+<li><strong>Secrets</strong>: Database passwords, JWT secret keys, and API tokens are loaded exclusively via environment variables (<code>.env</code>) and never committed to version control.</li>
+</ul>
+</blockquote>
+<h3>Q4: &quot;How did you optimize frontend performance?&quot;</h3>
+<blockquote>
+<p><strong>Answer</strong>: We achieved a <strong>92% reduction in initial JavaScript bundle size</strong> (shrinking from 1.1MB to 88KB) using two primary techniques:</p>
+<ol>
+<li><strong>Route Code-Splitting</strong>: Replaced synchronous page imports with <code>React.lazy()</code> and <code>&lt;Suspense&gt;</code> boundaries in <code>AppRoutes.tsx</code>, ensuring users only download the code for the page they actively view.</li>
+<li><strong>Vendor Chunking in Vite</strong>: Configured <code>manualChunks</code> in <code>vite.config.ts</code> to separate heavy third-party libraries (<code>recharts</code>, <code>@hello-pangea/dnd</code>, <code>supabase-js</code>) into standalone vendor bundles that browsers cache aggressively.</li>
+</ol>
+</blockquote>
+<h3>Q5: &quot;How are deployments managed for FlowOps?&quot;</h3>
+<blockquote>
+<p><strong>Answer</strong>: Deployments are automated through a Git-driven CI/CD pipeline hosted on <strong>Render</strong>:</p>
+<ul>
+<li>Pushing code to the <code>main</code> branch on GitHub automatically triggers a build hook on Render.</li>
+<li>The backend builds via Maven/Java runtime and connects to Supabase PostgreSQL using environment variables.</li>
+<li>The frontend builds via Vite (<code>npm run build</code>) and serves static optimized assets globally.</li>
+</ul>
+</blockquote>
+<hr>
+<h2>🗺️ 5. Step-by-Step Roadmap: How to Build a Project Like FlowOps From Scratch</h2>
+<h3>Step 1: Project Initialization &amp; Git Setup</h3>
+<ol>
+<li>Create local repository directory: <code>mkdir MyProject &amp;&amp; cd MyProject</code>.</li>
+<li>Initialize Git: <code>git init</code>.</li>
+<li>Create <code>.gitignore</code> file to prevent committing secrets or build folders (<code>node_modules/</code>, <code>target/</code>, <code>.env</code>, <code>dist/</code>).</li>
+<li>Create remote GitHub repository and link it: <code>git remote add origin https://github.com/YourUsername/YourRepo.git</code>.</li>
+</ol>
+<h3>Step 2: Database Setup (Supabase / PostgreSQL)</h3>
+<ol>
+<li>Go to <a href="https://supabase.com">supabase.com</a> → Create a new project.</li>
+<li>Under <strong>Project Settings → Database</strong>, copy your Database Connection String (<code>jdbc:postgresql://db.xxx.supabase.co:5432/postgres</code>).</li>
+<li>Under <strong>Project Settings → API</strong>, copy your <code>Project URL</code> and <code>anon public key</code>.</li>
+<li>Create initial SQL tables (Users, Projects, Tasks, Notifications) in Supabase SQL Editor.</li>
+</ol>
+<h3>Step 3: Backend Development (Spring Boot / Node)</h3>
+<ol>
+<li>Initialize Spring Boot project via <a href="https://start.spring.io">start.spring.io</a> with dependencies: <code>Spring Web</code>, <code>Spring Data JPA</code>, <code>PostgreSQL Driver</code>, <code>Spring Security</code>, <code>Lombok</code>.</li>
+<li>Configure <code>application.properties</code> or <code>application.yml</code> using Environment Variables:<pre><code class="language-properties">spring.datasource.url=${DB_URL}
+spring.datasource.username=${DB_USER}
+spring.datasource.password=${DB_PASSWORD}
+</code></pre>
+</li>
+<li>Create Entity models, Spring Data Repositories, Services, and REST Controllers.</li>
+</ol>
+<h3>Step 4: Frontend Development (React + Vite + Tailwind)</h3>
+<ol>
+<li>Initialize Vite React TypeScript project: <code>npx -y create-vite@latest frontend --template react-ts</code>.</li>
+<li>Install Tailwind CSS: <code>npm install -D tailwindcss postcss autoprefixer &amp;&amp; npx tailwindcss init -p</code>.</li>
+<li>Install UI libraries: <code>npm install lucide-react recharts react-router-dom @supabase/supabase-js</code>.</li>
+<li>Build core layout (<code>Sidebar</code>, <code>Header</code>, <code>Card</code>, <code>Modal</code>, <code>Button</code>, <code>Input</code>).</li>
+<li>Configure <code>AppRoutes.tsx</code> with <code>React.lazy()</code> for optimal performance.</li>
+</ol>
+<h3>Step 5: Secret Keys &amp; Environment Variable Blueprint</h3>
+<table>
+<thead>
+<tr>
+<th align="left">Secret Key</th>
+<th align="left">Where to Store Locally</th>
+<th align="left">Where to Store in Cloud Production</th>
+<th align="left">How to Reference in Code</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>DB Connection URL / Password</strong></td>
+<td align="left"><code>backend/src/main/resources/application-local.properties</code> or <code>.env</code></td>
+<td align="left"><strong>Render Environment Variables</strong> tab</td>
+<td align="left"><code>${DB_URL}</code> / <code>${DB_PASSWORD}</code></td>
+</tr>
+<tr>
+<td align="left"><strong>Supabase URL &amp; Anon Key</strong></td>
+<td align="left"><code>frontend/.env.local</code></td>
+<td align="left"><strong>Vercel / Render Environment Variables</strong></td>
+<td align="left"><code>import.meta.env.VITE_SUPABASE_URL</code></td>
+</tr>
+<tr>
+<td align="left"><strong>Slack Webhook URL</strong></td>
+<td align="left">Saved securely in Database per tenant/org</td>
+<td align="left">Stored in PostgreSQL <code>organizations</code> table</td>
+<td align="left">Loaded at runtime by <code>SlackIntegrationService</code></td>
+</tr>
+</tbody></table>
+<h3>Step 6: Cloud Deployment Setup (Render / Vercel / Netlify)</h3>
+<ol>
+<li><strong>Backend Deployment on Render</strong>:<ul>
+<li>Create new <strong>Web Service</strong> on Render → Connect GitHub repository.</li>
+<li>Set Build Command: <code>./mvnw clean package -DskipTests</code>.</li>
+<li>Set Start Command: <code>java -jar target/*.jar</code>.</li>
+<li>Add Environment Variables (<code>DB_URL</code>, <code>DB_USER</code>, <code>DB_PASSWORD</code>, <code>JWT_SECRET</code>).</li>
+</ul>
+</li>
+<li><strong>Frontend Deployment on Render / Vercel</strong>:<ul>
+<li>Create new <strong>Static Site</strong> on Render / Vercel → Select <code>frontend/</code> subfolder.</li>
+<li>Set Build Command: <code>npm run build</code>.</li>
+<li>Set Publish Directory: <code>dist</code>.</li>
+<li>Add Environment Variable: <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code>.</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2>🤖 6. AI-Assisted vs. Manual Development Strategy</h2>
+<h3>How to Build Successfully with AI Assistance</h3>
+<ol>
+<li><strong>Define Architecture First</strong>: Never let AI guess directory structures. Specify your tech stack explicitly.</li>
+<li><strong>Provide Concrete Schemas</strong>: Feed AI the exact database schema or TypeScript interfaces before asking for components.</li>
+<li><strong>Iterative Verification</strong>: Always compile code (<code>npm run build</code> or <code>./mvnw compile</code>) immediately after AI file generation to catch import or type errors early.</li>
+<li><strong>Prompt Strategy for Bugs</strong>: Paste the full, un-truncated stack trace into the prompt rather than describing the symptom in prose.</li>
+</ol>
+<hr>
+<blockquote>
+<p>[!TIP]
+<strong>Summary</strong>: FlowOps demonstrates a production-hardened full-stack pattern featuring Spring Boot REST services, React 18 code-split UI architecture, Supabase real-time web sockets, and Slack integration dispatches.</p>
+</blockquote>
+
+
+</body>
+</html>
