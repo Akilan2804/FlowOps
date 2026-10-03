@@ -8,9 +8,16 @@ export const AppLayout: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <div className="flex h-screen bg-slate-50 dark:bg-slate-900 overflow-hidden">
-      {/* Desktop Sidebar */}
-      <div className="hidden md:flex h-full shrink-0">
+    <div className="flex h-screen bg-[#f8fafc] dark:bg-[#030712] overflow-hidden selection:bg-brand-500/30 selection:text-brand-500">
+      
+      {/* Background Mesh for Dark Mode */}
+      <div className="hidden dark:block fixed inset-0 pointer-events-none z-0">
+        <div className="absolute top-0 left-1/4 w-96 h-96 bg-brand-600/10 rounded-full blur-[120px]" />
+        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-purple-600/10 rounded-full blur-[120px]" />
+      </div>
+
+      {/* Floating Desktop Sidebar */}
+      <div className="hidden md:flex flex-col h-full shrink-0 p-4 z-10">
         <Sidebar />
       </div>
 
@@ -18,15 +25,15 @@ export const AppLayout: React.FC = () => {
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 md:hidden flex">
           <div
-            className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
+            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative flex-1 max-w-xs w-full bg-white dark:bg-slate-800 z-50">
+          <div className="relative flex-1 max-w-xs w-full p-4 z-50 h-full animate-fade-in">
             <button
               onClick={() => setMobileMenuOpen(false)}
-              className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              className="absolute top-6 right-6 p-1.5 bg-white/10 rounded-full text-white hover:bg-white/20 transition-colors"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
             <Sidebar onCloseMobile={() => setMobileMenuOpen(false)} />
           </div>
@@ -34,10 +41,10 @@ export const AppLayout: React.FC = () => {
       )}
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative z-10">
         <Header onOpenMobileMenu={() => setMobileMenuOpen(true)} />
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-          <div className="max-w-7xl mx-auto">
+        <main className="flex-1 overflow-y-auto px-4 pb-4 sm:px-6 sm:pb-6 lg:px-8 lg:pb-8 pt-4">
+          <div className="max-w-7xl mx-auto animate-fade-in">
             <Outlet />
           </div>
         </main>

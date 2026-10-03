@@ -1,9 +1,8 @@
 import React from 'react';
-import { Menu, LogOut, Search } from 'lucide-react';
+import { Menu, LogOut, Search, Command } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ThemeToggle } from '../theme/ThemeToggle';
 import { NotificationCenter } from '../notifications/NotificationCenter';
-import { Badge } from '../ui/Badge';
 
 interface HeaderProps {
   onOpenMobileMenu: () => void;
@@ -12,59 +11,54 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
   const { user, signOut } = useAuth();
 
-  const getRoleBadgeVariant = (role?: string) => {
-    switch (role) {
-      case 'ADMIN':
-        return 'danger';
-      case 'MANAGER':
-        return 'purple';
-      default:
-        return 'info';
-    }
-  };
-
   return (
-    <header className="h-16 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700/60 px-4 md:px-6 flex items-center justify-between sticky top-0 z-30 shadow-xs">
-      <div className="flex items-center gap-3">
+    <header className="h-[72px] px-4 md:px-8 flex items-center justify-between sticky top-0 z-30 pt-4 pb-2 bg-transparent">
+      <div className="flex items-center gap-4 flex-1">
         <button
           onClick={onOpenMobileMenu}
-          className="md:hidden p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg"
+          className="md:hidden p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-200/50 dark:hover:bg-slate-800 rounded-xl glass"
           aria-label="Open sidebar"
         >
           <Menu className="w-5 h-5" />
         </button>
 
         {/* Global Search input placeholder */}
-        <div className="hidden sm:flex items-center gap-2 bg-slate-100 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-lg text-slate-400 w-64 md:w-80">
-          <Search className="w-4 h-4 text-slate-400" />
+        <div className="hidden sm:flex items-center gap-2 glass px-4 py-2 rounded-xl text-slate-400 w-full max-w-md shadow-sm transition-all focus-within:ring-2 focus-within:ring-brand-500/50 focus-within:border-brand-500/50">
+          <Search className="w-[18px] h-[18px] text-slate-400" />
           <input
             type="text"
-            placeholder="Search tasks, projects, employees..."
-            className="bg-transparent text-xs text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none w-full"
+            placeholder="Search across your workspace..."
+            className="bg-transparent text-[13px] font-medium text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none w-full"
           />
+          <div className="flex items-center gap-1 opacity-50">
+            <kbd className="hidden md:inline-flex items-center justify-center rounded border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-1.5 text-[10px] font-sans font-medium text-slate-500 dark:text-slate-400">
+              <Command className="w-3 h-3 mr-0.5" /> K
+            </kbd>
+          </div>
         </div>
       </div>
 
       {/* Right Controls */}
-      <div className="flex items-center gap-2 sm:gap-4">
+      <div className="flex items-center gap-2 sm:gap-3 glass px-3 py-1.5 rounded-2xl shadow-sm">
         {user?.role && (
-          <Badge variant={getRoleBadgeVariant(user.role)} size="sm">
+          <div className="hidden sm:flex items-center px-2.5 py-1 rounded-lg bg-brand-50 dark:bg-brand-500/10 text-brand-600 dark:text-brand-400 text-[10px] font-bold tracking-wider uppercase border border-brand-200/50 dark:border-brand-500/20">
             {user.role}
-          </Badge>
+          </div>
         )}
 
-        <ThemeToggle />
+        <div className="w-px h-5 bg-slate-200 dark:bg-white/10 mx-1 hidden sm:block" />
 
+        <ThemeToggle />
         <NotificationCenter />
 
-        <div className="h-6 w-px bg-slate-200 dark:bg-slate-700 mx-1" />
+        <div className="w-px h-5 bg-slate-200 dark:bg-white/10 mx-1" />
 
         <button
           onClick={signOut}
-          className="p-2 text-slate-500 hover:text-red-600 dark:text-slate-400 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors"
+          className="p-2 text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-xl transition-all"
           title="Sign Out"
         >
-          <LogOut className="w-5 h-5" />
+          <LogOut className="w-[18px] h-[18px]" />
         </button>
       </div>
     </header>
