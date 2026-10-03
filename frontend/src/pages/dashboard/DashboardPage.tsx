@@ -341,13 +341,24 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* 3. Month Progress Card */}
-        <div className="lg:col-span-3 bg-white rounded-[2.5rem] p-7 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+        <div className="lg:col-span-3 bg-white rounded-[2.5rem] p-5 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex justify-between items-start">
-              <h2 className="text-base font-display font-bold text-slate-900">Month progress</h2>
-              <TrendingUp className="w-5 h-5 text-slate-400" />
+              <div>
+                <h2 className="text-base font-display font-bold text-slate-900">Month progress</h2>
+                <p className="text-[11px] font-semibold text-slate-500 mt-0.5">+20% compared to last month</p>
+              </div>
+              <div className="flex items-center gap-1">
+                <button 
+                  onClick={() => handleShare('Month progress')}
+                  className="p-1.5 text-slate-400 hover:text-slate-800 rounded-full hover:bg-slate-100 transition-colors"
+                  title="Share month progress"
+                >
+                  <Share2 className="w-4 h-4" />
+                </button>
+                <TrendingUp className="w-4 h-4 text-slate-400" />
+              </div>
             </div>
-            <p className="text-xs font-semibold text-slate-500 mt-1">+20% compared to last month</p>
           </div>
           
           <div className="flex items-center justify-between my-4">
@@ -362,9 +373,9 @@ export const DashboardPage: React.FC = () => {
                   <span className="w-2 h-2 rounded-full bg-slate-200" /> Approvals
                 </div>
              </div>
-             <div className="relative w-24 h-24">
+             <div className="relative w-20 h-20 sm:w-22 sm:h-22">
                 <ResponsiveContainer width="100%" height="100%">
-                  <RadialBarChart innerRadius="72%" outerRadius="100%" data={radialData} startAngle={90} endAngle={-270}>
+                  <RadialBarChart innerRadius="70%" outerRadius="100%" data={radialData} startAngle={90} endAngle={-270}>
                     <RadialBar background dataKey="value" cornerRadius={10} fill="#09090b" />
                   </RadialBarChart>
                 </ResponsiveContainer>
@@ -374,21 +385,21 @@ export const DashboardPage: React.FC = () => {
              </div>
           </div>
 
-          {/* Action Buttons with Perfect Alignment */}
-          <div className="flex items-center gap-2 mt-4 pt-2">
+          {/* Action Buttons with 100% Perfect Alignment & Zero Overflow */}
+          <div className="flex items-center gap-2 mt-2 pt-2">
             <button 
               onClick={() => handleShare('Month progress')}
-              className="w-10 h-10 rounded-full bg-slate-900 text-white flex items-center justify-center shrink-0 hover:bg-black transition-colors shadow-xs cursor-pointer"
+              className="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center shrink-0 hover:bg-black transition-colors shadow-xs cursor-pointer"
               title="Share month progress"
             >
-              <Share2 className="w-4 h-4" />
+              <Share2 className="w-3.5 h-3.5" />
             </button>
             <button 
               onClick={handleDownloadReport}
-              className="flex-1 h-10 px-4 rounded-full border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-900 flex items-center justify-center gap-2 text-[11.5px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer"
+              className="flex-1 h-9 px-3 rounded-full border border-slate-200/90 bg-slate-100 hover:bg-slate-200 text-slate-900 flex items-center justify-center gap-1.5 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap overflow-hidden cursor-pointer"
               title="Download Monthly Report CSV"
             >
-              <span>Download Report</span>
+              <span className="truncate">Download Report</span>
               <Download className="w-3.5 h-3.5 shrink-0 text-slate-800" />
             </button>
           </div>
