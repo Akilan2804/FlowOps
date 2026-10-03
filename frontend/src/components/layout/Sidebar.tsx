@@ -58,19 +58,43 @@ export const Sidebar: React.FC<{ onCloseMobile?: () => void }> = ({ onCloseMobil
           ))}
         </div>
 
-        {/* Integrations (Static for UI feel) */}
+        {/* Integrations */}
         <div className="space-y-3">
           <p className="px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Integrations</p>
           <div className="space-y-1">
-            <div className="flex items-center gap-3 px-4 py-2 text-[13px] font-medium text-slate-500 cursor-not-allowed opacity-70">
-              <div className="w-4 h-4 bg-slate-300 rounded" /> Slack
+            <NavLink
+              to="/integrations"
+              onClick={onCloseMobile}
+              className={({ isActive }) =>
+                `flex items-center gap-3 px-4 py-2.5 rounded-full text-[13px] font-semibold transition-all ${
+                  isActive
+                    ? 'bg-black text-white'
+                    : 'text-slate-500 hover:text-black hover:bg-black/5'
+                }`
+              }
+            >
+              <svg viewBox="0 0 60 60" className="w-[18px] h-[18px] shrink-0" fill="none">
+                <path d="M22.2 0C19 0 16.4 2.6 16.4 5.8s2.6 5.8 5.8 5.8h5.8V5.8C28 2.6 25.4 0 22.2 0z" fill="#E01E5A"/>
+                <path d="M22.2 15.6H5.8C2.6 15.6 0 18.2 0 21.4c0 3.2 2.6 5.8 5.8 5.8h16.4c3.2 0 5.8-2.6 5.8-5.8 0-3.2-2.6-5.8-5.8-5.8z" fill="#E01E5A"/>
+                <path d="M60 21.4c0-3.2-2.6-5.8-5.8-5.8s-5.8 2.6-5.8 5.8v5.8h5.8c3.2 0 5.8-2.6 5.8-5.8z" fill="#2EB67D"/>
+                <path d="M44.4 32H27.8c-3.2 0-5.8 2.6-5.8 5.8 0 3.2 2.6 5.8 5.8 5.8h16.6c3.2 0 5.8-2.6 5.8-5.8 0-3.2-2.6-5.8-5.8-5.8z" fill="#2EB67D"/>
+                <path d="M0 37.8c0 3.2 2.6 5.8 5.8 5.8s5.8-2.6 5.8-5.8v-5.8H5.8C2.6 32 0 34.6 0 37.8z" fill="#ECB22E"/>
+                <path d="M28 37.8v16.4c0 3.2 2.6 5.8 5.8 5.8s5.8-2.6 5.8-5.8V37.8c0-3.2-2.6-5.8-5.8-5.8-3.2 0-5.8 2.6-5.8 5.8z" fill="#ECB22E"/>
+                <path d="M60 37.8c0-3.2-2.6-5.8-5.8-5.8H48.4v5.8c0 3.2 2.6 5.8 5.8 5.8s5.8-2.6 5.8-5.8z" fill="#36C5F0"/>
+                <path d="M44.4 0c-3.2 0-5.8 2.6-5.8 5.8v16.4c0 3.2 2.6 5.8 5.8 5.8 3.2 0 5.8-2.6 5.8-5.8V5.8C50.2 2.6 47.6 0 44.4 0z" fill="#36C5F0"/>
+              </svg>
+              Slack
+            </NavLink>
+            <div className="flex items-center gap-3 px-4 py-2 text-[13px] font-medium text-slate-400 cursor-not-allowed">
+              <div className="w-[18px] h-[18px] rounded bg-slate-200" /> Notion <span className="text-[10px] ml-auto bg-slate-100 px-2 py-0.5 rounded-full font-bold">Soon</span>
             </div>
-            <div className="flex items-center gap-3 px-4 py-2 text-[13px] font-medium text-slate-500 cursor-not-allowed opacity-70">
-              <div className="w-4 h-4 bg-slate-300 rounded" /> Notion
-            </div>
-            <div className="flex items-center gap-3 px-4 py-2 text-[13px] font-medium text-slate-500 border border-dashed border-slate-300 rounded-full hover:bg-black/5 cursor-pointer">
-              <Puzzle className="w-4 h-4" /> Add new plugin
-            </div>
+            <NavLink
+              to="/integrations"
+              onClick={onCloseMobile}
+              className="flex items-center gap-3 px-4 py-2 text-[13px] font-medium text-slate-500 border border-dashed border-slate-300 rounded-full hover:bg-black/5 cursor-pointer"
+            >
+              <Puzzle className="w-[16px] h-[16px]" /> Add new plugin
+            </NavLink>
           </div>
         </div>
 

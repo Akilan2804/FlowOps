@@ -30,6 +30,8 @@ public class LeaveRequestService {
     private final UserRepository userRepository;
     private final NotificationService notificationService;
     private final ActivityLogService activityLogService;
+    private final SlackIntegrationService slackIntegrationService;
+    private final IntegrationService integrationService;
 
     @Transactional(readOnly = true)
     public Page<LeaveRequestDto> getLeaveRequests(UUID orgId, User currentUser, int page, int size) {
@@ -61,7 +63,7 @@ public class LeaveRequestService {
 
         leaveReq = leaveRequestRepository.save(leaveReq);
 
-        // Notify managers and admins
+        // Notify managers and admins in-app
         List<User> managers = userRepository.findByOrganizationIdAndRole(orgId, User.Role.MANAGER);
         for (User manager : managers) {
             notificationService.createNotification(manager, org, "LEAVE_SUBMITTED",
@@ -71,6 +73,15 @@ public class LeaveRequestService {
 
         activityLogService.logActivity(org, currentUser, "LEAVE", leaveReq.getId(), "LEAVE_SUBMITTED",
                 "Submitted leave request for " + request.getStartDate() + " to " + request.getEndDate());
+
+        // 🔔 Slack Notification
+        String webhookUrl = integrationService.getSlackWebhookForOrg(orgId);
+        slackIntegrationService.sendMessage(webhookUrl,
+                "🗓️ *New Leave Request* — *" + currentUser.getFullName() + "* has requested *"
+                        + request.getLeaveType() + "* leave from " + request.getStartDate()
+                        + " to " + request.getEndDate()
+                        + (request.getReason() != null ? "\n> _" + request.getReason() + "_" : "")
+                        + "\n→ Review it in FlowOps.");
 
         return LeaveRequestDto.fromEntity(leaveReq);
     }
@@ -86,7 +97,7 @@ public class LeaveRequestService {
 
         req = leaveRequestRepository.save(req);
 
-        // Notify employee
+        // Notify employee in-app
         notificationService.createNotification(req.getUser(), req.getOrganization(), "LEAVE_DECISION",
                 "Leave Request " + review.getStatus(),
                 "Your leave request has been " + review.getStatus().name().toLowerCase() + " by " + reviewer.getFullName(),
@@ -94,6 +105,15 @@ public class LeaveRequestService {
 
         activityLogService.logActivity(req.getOrganization(), reviewer, "LEAVE", req.getId(), "LEAVE_REVIEWED",
                 "Reviewed leave request: " + review.getStatus());
+
+        // 🔔 Slack Notification
+        String webhookUrl = integrationService.getSlackWebhookForOrg(orgId);
+        boolean approved = review.getStatus() == ApprovalStatus.APPROVED;
+        slackIntegrationService.sendMessage(webhookUrl,
+                (approved ? "✅" : "❌") + " *Leave Request " + (approved ? "Approved" : "Rejected") + "* — "
+                        + "*" + req.getUser().getFullName() + "'s* "
+                        + req.getLeaveType() + " leave was *" + review.getStatus().name().toLowerCase()
+                        + "* by " + reviewer.getFullName() + ".");
 
         return LeaveRequestDto.fromEntity(req);
     }

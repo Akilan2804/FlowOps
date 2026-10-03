@@ -16,6 +16,7 @@ import { ApprovalsPage } from '../pages/approvals/ApprovalsPage';
 import { AnalyticsPage } from '../pages/analytics/AnalyticsPage';
 import { ProfilePage } from '../pages/profile/ProfilePage';
 import { SettingsPage } from '../pages/settings/SettingsPage';
+import { IntegrationsPage } from '../pages/integrations/IntegrationsPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 
 export const AppRoutes: React.FC = () => {
@@ -45,6 +46,7 @@ export const AppRoutes: React.FC = () => {
           <Route element={<RoleRoute allowedRoles={['ADMIN']} />}>
             <Route path="/employees" element={<EmployeesPage />} />
             <Route path="/departments" element={<DepartmentsPage />} />
+            <Route path="/integrations" element={<IntegrationsPage />} />
           </Route>
         </Route>
       </Route>
