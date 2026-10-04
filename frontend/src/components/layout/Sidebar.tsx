@@ -31,8 +31,8 @@ export const Sidebar: React.FC<{ onCloseMobile?: () => void }> = ({ onCloseMobil
       <aside className="w-full h-full flex flex-col pt-8 pb-6 px-4">
         {/* Brand */}
         <div className="flex items-center gap-3 px-4 mb-10">
-          <img src="/logo.jpg" alt="FlowOps Logo" className="w-7 h-7 rounded-md object-cover shadow-sm" />
-          <h1 className="font-display font-bold text-xl text-black tracking-tight">FlowOps</h1>
+          <img src="/logo.svg" alt="FlowOps Logo" className="w-7 h-7 rounded-md object-cover shadow-sm" />
+          <h1 className="font-display font-bold text-xl text-black dark:text-white tracking-tight">FlowOps</h1>
         </div>
 
         <div className="flex-1 overflow-y-auto space-y-8 pr-2">
@@ -46,8 +46,8 @@ export const Sidebar: React.FC<{ onCloseMobile?: () => void }> = ({ onCloseMobil
                 className={({ isActive }) =>
                   `flex items-center gap-3 px-4 py-2.5 rounded-full text-[13px] font-semibold transition-all ${
                     isActive
-                      ? 'bg-black text-white'
-                      : 'text-slate-500 hover:text-black hover:bg-black/5'
+                      ? 'bg-black text-white dark:bg-white dark:text-black'
+                      : 'text-slate-500 hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'
                   }`
                 }
               >
@@ -67,8 +67,8 @@ export const Sidebar: React.FC<{ onCloseMobile?: () => void }> = ({ onCloseMobil
                 className={({ isActive }) =>
                   `flex items-center gap-3 px-4 py-2.5 rounded-full text-[13px] font-semibold transition-all ${
                     isActive
-                      ? 'bg-black text-white'
-                      : 'text-slate-500 hover:text-black hover:bg-black/5'
+                      ? 'bg-black text-white dark:bg-white dark:text-black'
+                      : 'text-slate-500 hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'
                   }`
                 }
               >
@@ -110,8 +110,8 @@ export const Sidebar: React.FC<{ onCloseMobile?: () => void }> = ({ onCloseMobil
                     className={({ isActive }) =>
                       `flex items-center gap-3 px-4 py-2.5 rounded-full text-[13px] font-semibold transition-all ${
                         isActive
-                          ? 'bg-black text-white'
-                          : 'text-slate-500 hover:text-black hover:bg-black/5'
+                          ? 'bg-black text-white dark:bg-white dark:text-black'
+                          : 'text-slate-500 hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'
                       }`
                     }
                   >
@@ -131,7 +131,7 @@ export const Sidebar: React.FC<{ onCloseMobile?: () => void }> = ({ onCloseMobil
               setSupportOpen(true);
               if (onCloseMobile) onCloseMobile();
             }}
-            className="w-full flex items-center gap-3 px-4 py-2.5 text-[13px] font-semibold text-slate-500 hover:text-black hover:bg-black/5 rounded-full transition-colors"
+            className="w-full flex items-center gap-3 px-4 py-2.5 text-[13px] font-semibold text-slate-500 hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 rounded-full transition-colors"
           >
             <HelpCircle className="w-[18px] h-[18px]" strokeWidth={2.5} />
             Help & Support

@@ -13,8 +13,14 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<Theme>(() => {
     const saved = localStorage.getItem('flowops_theme');
-    if (saved === 'light' || saved === 'dark') return saved;
-    return 'light'; // Always default to clean light theme
+    const resolved: Theme = (saved === 'light' || saved === 'dark') ? saved : 'light';
+    // Apply immediately to prevent FOUC
+    if (resolved === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+    return resolved;
   });
 
   useEffect(() => {

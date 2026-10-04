@@ -9,6 +9,12 @@
     @apply bg-[#f4f5f8] text-slate-900 antialiased font-sans selection:bg-black selection:text-white;
     background-image: radial-gradient(circle at top center, rgba(0, 0, 0, 0.02) 0%, transparent 50%);
     background-attachment: fixed;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  .dark body {
+    @apply bg-slate-950 text-slate-100;
+    background-image: none;
   }
   
   h1, h2, h3, h4, h5, h6 {
@@ -18,11 +24,11 @@
 
 @layer utilities {
   .glass {
-    @apply bg-white/80 backdrop-blur-xl border border-white/60 shadow-xs;
+    @apply bg-white/80 dark:bg-slate-800/80 backdrop-blur-xl border border-white/60 dark:border-white/10 shadow-xs;
   }
   
   .glass-card {
-    @apply bg-white backdrop-blur-2xl border border-slate-200/60 shadow-lg shadow-slate-200/20 rounded-3xl;
+    @apply bg-white dark:bg-slate-800 backdrop-blur-2xl border border-slate-200/60 dark:border-slate-700 shadow-lg shadow-slate-200/20 dark:shadow-slate-900/40 rounded-3xl;
   }
 
   /* Hide scrollbar for Chrome, Safari and Opera */

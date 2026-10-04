@@ -46,7 +46,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
         <div className="flex items-center gap-4">
           <button
             onClick={onOpenMobileMenu}
-            className="md:hidden p-2 text-slate-800 bg-white rounded-full shadow-sm"
+            className="md:hidden p-2 text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-700 rounded-full shadow-sm"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -56,20 +56,20 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
         <div className="flex items-center gap-3">
           <button 
             onClick={() => navigate('/tasks')}
-            className="hidden sm:flex items-center gap-2 bg-black text-white px-5 py-2.5 rounded-full text-[13px] font-semibold hover:bg-slate-800 transition-colors"
+            className="hidden sm:flex items-center gap-2 bg-black dark:bg-white text-white dark:text-slate-900 px-5 py-2.5 rounded-full text-[13px] font-semibold hover:bg-slate-800 dark:hover:bg-slate-100 transition-colors"
           >
             <Plus className="w-4 h-4" /> Create
           </button>
 
           <button 
             onClick={() => setIsSearchOpen(true)}
-            className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-slate-700 shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:shadow-[0_4px_15px_rgba(0,0,0,0.08)] transition-all cursor-pointer"
+            className="w-10 h-10 bg-white dark:bg-slate-700 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-200 shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:shadow-[0_4px_15px_rgba(0,0,0,0.08)] transition-all cursor-pointer"
             title="Search FlowOps"
           >
             <Search className="w-4 h-4 text-slate-700" strokeWidth={2.5} />
           </button>
 
-          <div className="bg-white rounded-full shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center">
+          <div className="bg-white dark:bg-slate-700 rounded-full shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center">
              <NotificationCenter />
           </div>
 
@@ -92,7 +92,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
       {/* Global Search Modal */}
       {isSearchOpen && (
         <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+          <div className="w-full max-w-xl bg-white dark:bg-slate-800 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
             <div className="flex items-center px-6 py-4 border-b border-slate-100 gap-3">
               <Search className="w-5 h-5 text-slate-400" />
               <input
@@ -101,7 +101,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
                 placeholder="Search tasks, projects, employees, pages..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="flex-1 bg-transparent text-sm font-medium text-slate-900 focus:outline-none placeholder-slate-400"
+                className="flex-1 bg-transparent text-sm font-medium text-slate-900 dark:text-white focus:outline-none placeholder-slate-400"
               />
               <button 
                 onClick={() => setIsSearchOpen(false)}
@@ -124,7 +124,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
                       setIsSearchOpen(false);
                       setSearchQuery('');
                     }}
-                    className="flex items-center gap-3 px-3 py-2.5 rounded-2xl hover:bg-slate-50 cursor-pointer transition-colors"
+                    className="flex items-center gap-3 px-3 py-2.5 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer transition-colors"
                   >
                     <div className="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700">
                       <link.icon className="w-4 h-4" />
@@ -135,7 +135,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
               )}
             </div>
 
-            <div className="px-6 py-3 bg-slate-50 border-t border-slate-100 text-[11px] text-slate-400 flex justify-between items-center font-medium">
+            <div className="px-6 py-3 bg-slate-50 dark:bg-slate-900 border-t border-slate-100 dark:border-slate-700 text-[11px] text-slate-400 flex justify-between items-center font-medium">
               <span>Press <kbd className="px-1.5 py-0.5 bg-slate-200 rounded text-slate-700 font-mono">ESC</kbd> to exit</span>
               <span>FlowOps Quick Search</span>
             </div>

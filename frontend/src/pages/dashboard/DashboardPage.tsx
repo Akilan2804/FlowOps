@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
 import { DashboardStats, Task } from '../../types';
@@ -19,7 +19,9 @@ import {
   Check,
   RefreshCw,
   Eye,
-  EyeOff
+  EyeOff,
+  Trash2,
+  X
 } from 'lucide-react';
 import { AreaChart, Area, ResponsiveContainer, RadialBarChart, RadialBar } from 'recharts';
 import { useNavigate } from 'react-router-dom';
@@ -31,6 +33,7 @@ interface GoalItem {
 }
 
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const GOALS_KEY = 'flowops_month_goals';
 
 export const DashboardPage: React.FC = () => {
   const { user } = useAuth();
@@ -42,23 +45,55 @@ export const DashboardPage: React.FC = () => {
 
   // Overall Info Card Options Dropdown
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
+  const optionsRef = useRef<HTMLDivElement>(null);
 
   // Weekly Progress Interactive States
-  const [selectedDayIndex, setSelectedDayIndex] = useState<number>(4); // Default 'F'
+  const [selectedDayIndex, setSelectedDayIndex] = useState<number>(4);
   const [showCreated, setShowCreated] = useState(true);
   const [showCompleted, setShowCompleted] = useState(true);
 
-  // Interactive Month Goals State
-  const [goals, setGoals] = useState<GoalItem[]>([
-    { id: '1', text: 'Finish Phase 1 Code', completed: true },
-    { id: '2', text: 'Deploy to Render', completed: false },
-    { id: '3', text: 'Test Webhooks', completed: false },
-    { id: '4', text: 'Team Meeting', completed: false },
-  ]);
+  // Interactive Month Goals State - persisted to localStorage
+  const [goals, setGoals] = useState<GoalItem[]>(() => {
+    try {
+      const saved = localStorage.getItem(GOALS_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return [
+      { id: '1', text: 'Finish Phase 1 Code', completed: true },
+      { id: '2', text: 'Deploy to Render', completed: false },
+      { id: '3', text: 'Test Webhooks', completed: false },
+      { id: '4', text: 'Team Meeting', completed: false },
+    ];
+  });
+  const [isAddingGoal, setIsAddingGoal] = useState(false);
+  const [newGoalText, setNewGoalText] = useState('');
+  const [isGoalMenuOpen, setIsGoalMenuOpen] = useState(false);
+  const goalInputRef = useRef<HTMLInputElement>(null);
+
+  // Persist goals to localStorage
+  useEffect(() => {
+    localStorage.setItem(GOALS_KEY, JSON.stringify(goals));
+  }, [goals]);
 
   useEffect(() => {
     loadDashboardData();
   }, []);
+
+  // Close options dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (optionsRef.current && !optionsRef.current.contains(e.target as Node)) {
+        setIsOptionsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Focus goal input when opened
+  useEffect(() => {
+    if (isAddingGoal) goalInputRef.current?.focus();
+  }, [isAddingGoal]);
 
   const loadDashboardData = async () => {
     try {
@@ -70,7 +105,6 @@ export const DashboardPage: React.FC = () => {
       setStats(statsRes.data);
       setRecentTasks(tasksRes.data.content || []);
     } catch (e) {
-      // Fallback data matching screenshot design
       setStats({
         activeProjects: 2,
         totalEmployees: 24,
@@ -101,10 +135,26 @@ export const DashboardPage: React.FC = () => {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  const handleShare = (sectionName: string) => {
-    const url = window.location.href;
-    navigator.clipboard.writeText(url);
-    showToast(`🔗 Shared ${sectionName}! Link copied to clipboard.`);
+  // Real share using Web Share API, fallback to clipboard
+  const handleShare = async (sectionName: string, data?: string) => {
+    const shareTitle = `FlowOps — ${sectionName}`;
+    const shareText = data || `Check out my ${sectionName} on FlowOps!`;
+    const shareUrl = window.location.href;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
+        showToast(`✅ Shared ${sectionName}!`);
+      } catch (err: any) {
+        if (err.name !== 'AbortError') {
+          await navigator.clipboard.writeText(`${shareText}\n${shareUrl}`);
+          showToast(`📋 Link copied to clipboard!`);
+        }
+      }
+    } else {
+      await navigator.clipboard.writeText(`${shareText}\n${shareUrl}`);
+      showToast(`📋 Link copied to clipboard!`);
+    }
   };
 
   const handleDownloadReport = () => {
@@ -126,20 +176,41 @@ export const DashboardPage: React.FC = () => {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    showToast('📥 Report downloaded as CSV file!');
+    showToast('📥 Report downloaded!');
   };
 
   const toggleGoal = (id: string) => {
     setGoals(prev => prev.map(g => g.id === id ? { ...g, completed: !g.completed } : g));
   };
 
+  const deleteGoal = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setGoals(prev => prev.filter(g => g.id !== id));
+  };
+
+  const addGoal = () => {
+    if (!newGoalText.trim()) { setIsAddingGoal(false); return; }
+    const newGoal: GoalItem = {
+      id: Date.now().toString(),
+      text: newGoalText.trim(),
+      completed: false,
+    };
+    setGoals(prev => [...prev, newGoal]);
+    setNewGoalText('');
+    setIsAddingGoal(false);
+    showToast('✅ Goal added!');
+  };
+
+  const clearCompletedGoals = () => {
+    setGoals(prev => prev.filter(g => !g.completed));
+    setIsGoalMenuOpen(false);
+    showToast('🗑️ Completed goals cleared!');
+  };
+
   if (loading) return <Spinner size="lg" />;
 
   const s = stats || {
-    totalTasks: 43,
-    activeProjects: 2,
-    myPendingTasks: 14,
-    completedTasks: 28,
+    totalTasks: 43, activeProjects: 2, myPendingTasks: 14, completedTasks: 28,
     taskCompletionRate: 85,
     monthlyCompletionTrend: [
       { month: 'M', completed: 20, created: 30 },
@@ -159,8 +230,8 @@ export const DashboardPage: React.FC = () => {
     <div className="space-y-6 max-w-7xl mx-auto pb-10 relative">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-24 right-8 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 animate-in fade-in slide-in-from-top-4 duration-200 border border-slate-800">
-          <Check className="w-4 h-4 text-emerald-400" />
+        <div className="fixed top-24 right-8 z-50 bg-slate-900 dark:bg-white dark:text-slate-900 text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 animate-in fade-in slide-in-from-top-4 duration-200 border border-slate-800 dark:border-slate-200">
+          <Check className="w-4 h-4 text-emerald-400 dark:text-emerald-600" />
           {toastMessage}
         </div>
       )}
@@ -168,43 +239,42 @@ export const DashboardPage: React.FC = () => {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-display font-bold text-slate-900 tracking-tight">
+          <h1 className="text-2xl font-display font-bold text-slate-900 dark:text-white tracking-tight">
             Dashboard
           </h1>
-          <p className="text-sm text-slate-500 font-medium">
+          <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">
             Welcome back, {user?.fullName || 'Admin'}! Here is your operational summary.
           </p>
         </div>
       </div>
 
-      {/* Main Grid: Overall Information (Dark Card) + Weekly Progress + Month Progress */}
+      {/* Main Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
-        {/* 1. Overall Information - Sleek Dark Card */}
+        {/* 1. Overall Information */}
         <div className="lg:col-span-5 bg-[#121316] rounded-[2.5rem] p-7 text-white shadow-xl flex flex-col justify-between relative overflow-hidden">
           <div>
             <div className="flex justify-between items-center mb-8 relative">
               <h2 className="text-lg font-display font-bold text-white tracking-wide">Overall Information</h2>
               <div className="flex gap-2 text-slate-400">
                 <button 
-                  onClick={() => handleShare('Overall Information')}
+                  onClick={() => handleShare('Overall Information', `📊 FlowOps Stats: ${s.totalTasks} tasks, ${s.activeProjects} active projects, ${completionPct}% completion rate.`)}
                   className="p-1.5 hover:text-white rounded-full transition-colors"
-                  title="Share"
+                  title="Share Dashboard Stats"
                 >
                   <Share2 className="w-4 h-4" />
                 </button>
-                <div className="relative">
+                <div className="relative" ref={optionsRef}>
                   <button 
                     onClick={() => setIsOptionsOpen(prev => !prev)}
                     className="p-1.5 hover:text-white rounded-full transition-colors"
-                    title="Options"
                   >
                     <MoreVertical className="w-4 h-4" />
                   </button>
                   {isOptionsOpen && (
                     <div className="absolute right-0 mt-2 w-48 bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl z-50 p-2 text-xs font-medium">
                       <button 
-                        onClick={() => { loadDashboardData(); setIsOptionsOpen(false); showToast('Refreshed data!'); }}
+                        onClick={() => { loadDashboardData(); setIsOptionsOpen(false); showToast('🔄 Data refreshed!'); }}
                         className="w-full text-left px-3 py-2 hover:bg-slate-800 rounded-xl flex items-center gap-2 text-slate-300"
                       >
                         <RefreshCw className="w-3.5 h-3.5" /> Refresh Stats
@@ -221,24 +291,18 @@ export const DashboardPage: React.FC = () => {
               </div>
             </div>
             
-            {/* Numbers & Labels aligned properly */}
             <div className="grid grid-cols-2 gap-6 mb-8 items-start">
               <div>
                 <span className="text-5xl font-display font-extrabold text-white tracking-tight leading-none block">{s.totalTasks || 43}</span>
-                <p className="text-xs text-slate-400 font-semibold leading-tight mt-2">
-                  Tasks done for all time
-                </p>
+                <p className="text-xs text-slate-400 font-semibold leading-tight mt-2">Tasks done for all time</p>
               </div>
               <div>
                 <span className="text-5xl font-display font-extrabold text-white tracking-tight leading-none block">{s.activeProjects || 2}</span>
-                <p className="text-xs text-slate-400 font-semibold leading-tight mt-2">
-                  projects are active
-                </p>
+                <p className="text-xs text-slate-400 font-semibold leading-tight mt-2">projects are active</p>
               </div>
             </div>
           </div>
 
-          {/* 3 Metric White Cards inside Dark Card */}
           <div className="grid grid-cols-3 gap-3">
             <div className="bg-white text-slate-900 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
               <Target className="w-5 h-5 text-slate-900 mb-1" />
@@ -259,25 +323,22 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* 2. Weekly Progress Chart Card */}
-        <div className="lg:col-span-4 bg-white rounded-[2.5rem] p-7 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+        <div className="lg:col-span-4 bg-white dark:bg-slate-800 rounded-[2.5rem] p-7 border border-slate-200/80 dark:border-slate-700 shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex justify-between items-start mb-4">
               <div>
-                <h2 className="text-base font-display font-bold text-slate-900">Weekly progress</h2>
-                {/* Interactive Legend Toggles */}
+                <h2 className="text-base font-display font-bold text-slate-900 dark:text-white">Weekly progress</h2>
                 <div className="flex items-center gap-4 mt-2">
                   <button 
                     onClick={() => setShowCreated(prev => !prev)}
-                    className={`text-xs font-bold flex items-center gap-1.5 transition-opacity ${showCreated ? 'opacity-100 text-slate-900' : 'opacity-40 text-slate-400'}`}
-                    title="Toggle Created line"
+                    className={`text-xs font-bold flex items-center gap-1.5 transition-opacity ${showCreated ? 'opacity-100 text-slate-900 dark:text-white' : 'opacity-40 text-slate-400'}`}
                   >
-                    <span className="w-2.5 h-2.5 rounded-full bg-slate-900" /> Created
+                    <span className="w-2.5 h-2.5 rounded-full bg-slate-900 dark:bg-white" /> Created
                     {showCreated ? <Eye className="w-3 h-3 text-slate-400" /> : <EyeOff className="w-3 h-3 text-slate-400" />}
                   </button>
                   <button 
                     onClick={() => setShowCompleted(prev => !prev)}
-                    className={`text-xs font-bold flex items-center gap-1.5 transition-opacity ${showCompleted ? 'opacity-100 text-slate-900' : 'opacity-40 text-slate-400'}`}
-                    title="Toggle Completed line"
+                    className={`text-xs font-bold flex items-center gap-1.5 transition-opacity ${showCompleted ? 'opacity-100 text-slate-900 dark:text-white' : 'opacity-40 text-slate-400'}`}
                   >
                     <span className="w-2.5 h-2.5 rounded-full bg-slate-300" /> Completed
                     {showCompleted ? <Eye className="w-3 h-3 text-slate-400" /> : <EyeOff className="w-3 h-3 text-slate-400" />}
@@ -285,8 +346,8 @@ export const DashboardPage: React.FC = () => {
                 </div>
               </div>
               <button 
-                onClick={() => handleShare('Weekly progress')}
-                className="p-2 bg-slate-50 hover:bg-slate-100 rounded-full text-slate-600 transition-colors"
+                onClick={() => handleShare('Weekly Progress', `📈 My weekly progress: ${s.monthlyCompletionTrend?.[selectedDayIndex]?.completed || 0} tasks completed this week!`)}
+                className="p-2 bg-slate-50 dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 rounded-full text-slate-600 dark:text-slate-300 transition-colors"
                 title="Share weekly progress"
               >
                 <Share2 className="w-4 h-4" />
@@ -313,8 +374,7 @@ export const DashboardPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Interactive Weekday Calendar Selector */}
-          <div className="flex justify-between items-center px-2 text-xs font-bold border-t border-slate-100 pt-3 mt-2">
+          <div className="flex justify-between items-center px-2 text-xs font-bold border-t border-slate-100 dark:border-slate-700 pt-3 mt-2">
             {WEEKDAYS.map((day, idx) => {
               const isSelected = selectedDayIndex === idx;
               return (
@@ -329,8 +389,8 @@ export const DashboardPage: React.FC = () => {
                   }}
                   className={`w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
                     isSelected 
-                      ? 'bg-slate-900 text-white shadow-xs font-bold scale-110' 
-                      : 'text-slate-400 hover:text-slate-900 hover:bg-slate-100'
+                      ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xs font-bold scale-110' 
+                      : 'text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700'
                   }`}
                 >
                   {day}
@@ -341,18 +401,17 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* 3. Month Progress Card */}
-        <div className="lg:col-span-3 bg-white rounded-[2.5rem] p-5 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+        <div className="lg:col-span-3 bg-white dark:bg-slate-800 rounded-[2.5rem] p-5 sm:p-6 border border-slate-200/80 dark:border-slate-700 shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex justify-between items-start">
               <div>
-                <h2 className="text-base font-display font-bold text-slate-900">Month progress</h2>
-                <p className="text-[11px] font-semibold text-slate-500 mt-0.5">+20% compared to last month</p>
+                <h2 className="text-base font-display font-bold text-slate-900 dark:text-white">Month progress</h2>
+                <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">+20% compared to last month</p>
               </div>
               <div className="flex items-center gap-1">
                 <button 
-                  onClick={() => handleShare('Month progress')}
-                  className="p-1.5 text-slate-400 hover:text-slate-800 rounded-full hover:bg-slate-100 transition-colors"
-                  title="Share month progress"
+                  onClick={() => handleShare('Month Progress', `🎯 ${completionPct}% task completion rate this month on FlowOps!`)}
+                  className="p-1.5 text-slate-400 hover:text-slate-800 dark:hover:text-white rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
                 >
                   <Share2 className="w-4 h-4" />
                 </button>
@@ -363,14 +422,14 @@ export const DashboardPage: React.FC = () => {
           
           <div className="flex items-center justify-between my-4">
              <div className="space-y-2">
-                <div className="text-xs font-bold text-slate-700 flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-slate-900" /> Tasks
+                <div className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-slate-900 dark:bg-white" /> Tasks
                 </div>
-                <div className="text-xs font-bold text-slate-600 flex items-center gap-2">
+                <div className="text-xs font-bold text-slate-600 dark:text-slate-400 flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-slate-400" /> Projects
                 </div>
                 <div className="text-xs font-bold text-slate-500 flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-slate-200" /> Approvals
+                  <span className="w-2 h-2 rounded-full bg-slate-200 dark:bg-slate-600" /> Approvals
                 </div>
              </div>
              <div className="relative w-20 h-20 sm:w-22 sm:h-22">
@@ -380,26 +439,23 @@ export const DashboardPage: React.FC = () => {
                   </RadialBarChart>
                 </ResponsiveContainer>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-base font-display font-extrabold text-slate-900">{completionPct}%</span>
+                  <span className="text-base font-display font-extrabold text-slate-900 dark:text-white">{completionPct}%</span>
                 </div>
              </div>
           </div>
 
-          {/* Action Buttons with 100% Perfect Alignment & Zero Overflow */}
           <div className="flex items-center gap-2 mt-2 pt-2">
             <button 
-              onClick={() => handleShare('Month progress')}
-              className="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center shrink-0 hover:bg-black transition-colors shadow-xs cursor-pointer"
-              title="Share month progress"
+              onClick={() => handleShare('Month Progress', `🎯 ${completionPct}% task completion this month!`)}
+              className="w-9 h-9 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 flex items-center justify-center shrink-0 hover:bg-black dark:hover:bg-slate-100 transition-colors shadow-xs cursor-pointer"
             >
               <Share2 className="w-3.5 h-3.5" />
             </button>
             <button 
               onClick={handleDownloadReport}
-              className="flex-1 h-9 px-4 rounded-full border border-slate-200/90 bg-slate-100 hover:bg-slate-200 text-slate-900 flex items-center justify-center gap-2 text-[11.5px] font-bold transition-all whitespace-nowrap cursor-pointer"
-              title="Download Monthly Report CSV"
+              className="flex-1 h-9 px-4 rounded-full border border-slate-200/90 dark:border-slate-600 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-900 dark:text-white flex items-center justify-center gap-2 text-[11.5px] font-bold transition-all whitespace-nowrap cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5 shrink-0 text-slate-800" /> Report
+              <Download className="w-3.5 h-3.5 shrink-0" /> Report
             </button>
           </div>
         </div>
@@ -409,91 +465,153 @@ export const DashboardPage: React.FC = () => {
       {/* Bottom Grid: Month Goals + Tasks in Process */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
-        {/* Month Goals Card */}
-        <div className="lg:col-span-4 bg-white rounded-[2.5rem] p-7 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+        {/* Month Goals Card - Fully Functional */}
+        <div className="lg:col-span-4 bg-white dark:bg-slate-800 rounded-[2.5rem] p-7 border border-slate-200/80 dark:border-slate-700 shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex justify-between items-center mb-6">
-              <h2 className="text-base font-display font-bold text-slate-900">Month goals:</h2>
+              <h2 className="text-base font-display font-bold text-slate-900 dark:text-white">Month goals:</h2>
               <div className="flex items-center gap-2">
-                <span className="w-7 h-7 rounded-full border border-slate-200 flex items-center justify-center text-xs font-bold text-slate-700 bg-slate-50">
-                  {goals.length}
-                </span>
-                <button className="w-7 h-7 rounded-full border border-slate-200 flex items-center justify-center text-slate-400 hover:text-slate-700">
-                  <MoreVertical className="w-3.5 h-3.5" />
+                <button
+                  onClick={() => { setIsAddingGoal(true); setIsGoalMenuOpen(false); }}
+                  className="w-7 h-7 rounded-full border border-slate-200 dark:border-slate-600 flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-white hover:border-slate-400 transition-colors"
+                  title="Add new goal"
+                >
+                  <Plus className="w-3.5 h-3.5" />
                 </button>
+                <div className="relative">
+                  <button
+                    onClick={() => setIsGoalMenuOpen(prev => !prev)}
+                    className="w-7 h-7 rounded-full border border-slate-200 dark:border-slate-600 flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-white"
+                  >
+                    <MoreVertical className="w-3.5 h-3.5" />
+                  </button>
+                  {isGoalMenuOpen && (
+                    <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl z-50 p-2 text-xs font-medium">
+                      <button
+                        onClick={() => { setIsAddingGoal(true); setIsGoalMenuOpen(false); }}
+                        className="w-full text-left px-3 py-2 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl flex items-center gap-2 text-slate-700 dark:text-slate-200"
+                      >
+                        <Plus className="w-3.5 h-3.5" /> Add New Goal
+                      </button>
+                      <button
+                        onClick={clearCompletedGoals}
+                        className="w-full text-left px-3 py-2 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl flex items-center gap-2 text-slate-500 dark:text-slate-400"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" /> Clear Completed
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-3">
               {goals.map(goal => (
                 <div 
                   key={goal.id} 
-                  onClick={() => toggleGoal(goal.id)}
-                  className="flex items-center gap-3.5 cursor-pointer group"
+                  className="flex items-center gap-3.5 group"
                 >
-                  {goal.completed ? (
-                    <CheckCircle2 className="w-5 h-5 text-slate-900 fill-slate-900 text-white shrink-0" />
-                  ) : (
-                    <Circle className="w-5 h-5 text-slate-300 group-hover:text-slate-500 shrink-0" />
-                  )}
-                  <span className={`text-sm font-semibold transition-colors ${
-                    goal.completed ? 'text-slate-900 line-through decoration-slate-400' : 'text-slate-500 group-hover:text-slate-900'
-                  }`}>
+                  <button
+                    onClick={() => toggleGoal(goal.id)}
+                    className="shrink-0 transition-colors"
+                  >
+                    {goal.completed ? (
+                      <CheckCircle2 className="w-5 h-5 text-slate-900 dark:text-white fill-slate-900 dark:fill-white" />
+                    ) : (
+                      <Circle className="w-5 h-5 text-slate-300 dark:text-slate-600 group-hover:text-slate-500 dark:group-hover:text-slate-400" />
+                    )}
+                  </button>
+                  <span 
+                    onClick={() => toggleGoal(goal.id)}
+                    className={`text-sm font-semibold flex-1 cursor-pointer transition-colors ${
+                      goal.completed ? 'text-slate-400 dark:text-slate-500 line-through decoration-slate-400' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
                     {goal.text}
                   </span>
+                  <button
+                    onClick={(e) => deleteGoal(goal.id, e)}
+                    className="opacity-0 group-hover:opacity-100 p-1 text-slate-300 hover:text-red-500 transition-all"
+                    title="Delete goal"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               ))}
+
+              {/* Add Goal Input */}
+              {isAddingGoal && (
+                <div className="flex items-center gap-3 mt-2">
+                  <Circle className="w-5 h-5 text-slate-300 shrink-0" />
+                  <input
+                    ref={goalInputRef}
+                    type="text"
+                    value={newGoalText}
+                    onChange={(e) => setNewGoalText(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') addGoal();
+                      if (e.key === 'Escape') { setIsAddingGoal(false); setNewGoalText(''); }
+                    }}
+                    onBlur={addGoal}
+                    placeholder="Type goal and press Enter..."
+                    className="flex-1 text-sm font-semibold bg-transparent border-b border-slate-300 dark:border-slate-600 focus:border-slate-900 dark:focus:border-white focus:outline-none text-slate-700 dark:text-slate-300 placeholder-slate-400 pb-0.5 transition-colors"
+                  />
+                </div>
+              )}
+
+              {goals.length === 0 && !isAddingGoal && (
+                <p className="text-xs text-slate-400 text-center py-4">No goals yet. Click + to add one!</p>
+              )}
             </div>
           </div>
 
-          <div className="pt-6 mt-6 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-400">
+          <div className="pt-6 mt-6 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between text-xs font-bold text-slate-400">
             <span>{goals.filter(g => g.completed).length} of {goals.length} completed</span>
-            <span className="text-slate-900 cursor-pointer hover:underline" onClick={() => navigate('/tasks')}>View all</span>
+            <span className="text-slate-900 dark:text-white cursor-pointer hover:underline" onClick={() => navigate('/tasks')}>View all</span>
           </div>
         </div>
 
         {/* Tasks in process */}
-        <div className="lg:col-span-8 bg-white rounded-[2.5rem] p-7 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+        <div className="lg:col-span-8 bg-white dark:bg-slate-800 rounded-[2.5rem] p-7 border border-slate-200/80 dark:border-slate-700 shadow-sm flex flex-col justify-between">
            <div className="flex justify-between items-center mb-5">
-             <h2 className="text-base font-display font-bold text-slate-900">
+             <h2 className="text-base font-display font-bold text-slate-900 dark:text-white">
                Tasks in process ({recentTasks.length})
              </h2>
-             <button onClick={() => navigate('/tasks')} className="text-xs font-bold text-slate-500 hover:text-slate-900 flex items-center gap-1 transition-colors">
+             <button onClick={() => navigate('/tasks')} className="text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1 transition-colors">
                Open archive <ChevronRight className="w-3.5 h-3.5" />
              </button>
            </div>
            
            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
              {recentTasks.map(task => (
-               <div key={task.id} className="bg-slate-50/80 border border-slate-200/70 rounded-3xl p-5 hover:bg-white hover:shadow-md transition-all cursor-pointer flex flex-col justify-between h-44" onClick={() => navigate('/tasks')}>
+               <div key={task.id} className="bg-slate-50/80 dark:bg-slate-700/50 border border-slate-200/70 dark:border-slate-600 rounded-3xl p-5 hover:bg-white dark:hover:bg-slate-700 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between h-44" onClick={() => navigate('/tasks')}>
                  <div className="flex justify-between items-start">
-                   <div className="w-9 h-9 rounded-2xl bg-white border border-slate-200/60 flex items-center justify-center shadow-2xs">
-                     <FileText className="w-4 h-4 text-slate-900" />
+                   <div className="w-9 h-9 rounded-2xl bg-white dark:bg-slate-600 border border-slate-200/60 dark:border-slate-500 flex items-center justify-center shadow-2xs">
+                     <FileText className="w-4 h-4 text-slate-900 dark:text-white" />
                    </div>
-                   <button className="text-slate-400 hover:text-slate-700"><MoreVertical className="w-4 h-4" /></button>
+                   <button className="text-slate-400 hover:text-slate-700 dark:hover:text-white"><MoreVertical className="w-4 h-4" /></button>
                  </div>
                  <div>
-                   <h3 className="text-sm font-bold text-slate-900 leading-snug line-clamp-2">{task.title}</h3>
+                   <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-snug line-clamp-2">{task.title}</h3>
                    {task.projectName && <p className="text-[11px] font-medium text-slate-400 mt-1">• {task.projectName}</p>}
                  </div>
-                 <div className="flex justify-between items-center pt-2 border-t border-slate-200/40">
+                 <div className="flex justify-between items-center pt-2 border-t border-slate-200/40 dark:border-slate-600">
                    <span className="text-[11px] font-bold text-slate-400">{task.dueDate || 'Today'}</span>
-                   <div className="w-7 h-7 rounded-full bg-slate-900 text-white flex items-center justify-center">
+                   <div className="w-7 h-7 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 flex items-center justify-center">
                      <Bell className="w-3.5 h-3.5" />
                    </div>
                  </div>
                </div>
              ))}
 
-             {/* Add Task Dotted Box */}
              <div 
                onClick={() => navigate('/tasks')} 
-               className="border-2 border-dashed border-slate-200/80 hover:border-slate-400 bg-slate-50/40 hover:bg-slate-50 cursor-pointer rounded-3xl p-5 flex flex-col items-center justify-center h-44 transition-all group"
+               className="border-2 border-dashed border-slate-200/80 dark:border-slate-600 hover:border-slate-400 bg-slate-50/40 dark:bg-slate-700/20 hover:bg-slate-50 dark:hover:bg-slate-700/40 cursor-pointer rounded-3xl p-5 flex flex-col items-center justify-center h-44 transition-all group"
              >
-                <div className="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-400 group-hover:text-slate-900 group-hover:border-slate-400 mb-2 transition-colors">
+                <div className="w-10 h-10 rounded-full bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 flex items-center justify-center text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white group-hover:border-slate-400 mb-2 transition-colors">
                   <Plus className="w-5 h-5" />
                 </div>
-                <span className="text-xs font-bold text-slate-600 group-hover:text-slate-900 transition-colors">Add task</span>
+                <span className="text-xs font-bold text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">Add task</span>
              </div>
            </div>
         </div>
