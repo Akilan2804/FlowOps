@@ -12,23 +12,38 @@ export default {
         display: ['Outfit', 'sans-serif'],
       },
       colors: {
+        // Deep Oceanic Blue to Cyan (matches the F mark and Arrow)
         brand: {
-          50: '#f8fafc',
-          100: '#f1f5f9',
-          200: '#e2e8f0',
-          300: '#cbd5e1',
-          400: '#94a3b8',
-          500: '#64748b',
-          600: '#475569',
-          700: '#334155',
-          800: '#1e293b',
-          900: '#0f172a',
-          950: '#020617',
+          50: '#f0f9ff',
+          100: '#e0f2fe',
+          200: '#bae6fd',
+          300: '#7dd3fc',
+          400: '#38bdf8',
+          500: '#0ea5e9', // Base bright cyan arrow
+          600: '#0284c7', // Mid dark blue
+          700: '#0369a1',
+          800: '#075985', // Deep navy
+          900: '#0c4a6e', // The darkest part of the 'F' mark
+          950: '#082f49',
+        },
+        // Bronze / Gold accent (matches the metallic plate behind the F)
+        accent: {
+          50: '#fcfaf5',
+          100: '#f7f2e6',
+          200: '#ede1cd',
+          300: '#e0c8a6',
+          400: '#cfa676',
+          500: '#c18a53',
+          600: '#b47444',
+          700: '#965a39', // Logo bronze edge
+          800: '#7a4a32',
+          900: '#623d2b',
+          950: '#341f15',
         },
         surface: {
-          dark: '#1c1c1c',
+          dark: '#0a0f18', // Slight navy tint to the dark mode
           light: '#ffffff',
-          gray: '#f4f4f4'
+          gray: '#f4f5f8'
         }
       },
       borderRadius: {
