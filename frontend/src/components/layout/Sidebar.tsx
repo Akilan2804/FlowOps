@@ -31,7 +31,7 @@ export const Sidebar: React.FC<{ onCloseMobile?: () => void }> = ({ onCloseMobil
       <aside className="w-full h-full flex flex-col pt-8 pb-6 px-4">
         {/* Brand */}
         <div className="flex items-center gap-3 px-4 mb-10">
-          <img src="/logo.svg" alt="FlowOps Logo" className="w-7 h-7 rounded-md object-cover shadow-sm" />
+          <img src="/logo.jpg" alt="FlowOps Logo" className="w-8 h-8 rounded-xl object-cover shadow-sm" />
           <h1 className="font-display font-bold text-xl text-black dark:text-white tracking-tight">FlowOps</h1>
         </div>
 
