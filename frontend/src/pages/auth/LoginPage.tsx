@@ -42,8 +42,8 @@ export const LoginPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#f4f5f8] dark:bg-slate-950 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <div className="inline-flex p-3 bg-brand-600 dark:bg-slate-800 rounded-2xl text-white shadow-lg mb-4">
-          <Zap className="w-8 h-8 fill-white" />
+        <div className="inline-flex justify-center mb-4">
+          <img src="/logo.png" alt="FlowOps Logo" className="w-16 h-16 object-contain drop-shadow-md" />
         </div>
         <h2 className="text-3xl font-extrabold text-slate-900 dark:text-white">FlowOps</h2>
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
