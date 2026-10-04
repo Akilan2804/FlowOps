@@ -3,7 +3,7 @@ import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import {
   LayoutDashboard, CalendarDays, CheckSquare, BarChart3,
-  FileText, Puzzle, Users, Settings, Briefcase, UserCircle
+  FileText, Puzzle, Users, Settings, Briefcase, UserCircle, HelpCircle
 } from 'lucide-react';
 
 export const Sidebar: React.FC<{ onCloseMobile?: () => void }> = ({ onCloseMobile }) => {
@@ -28,11 +28,7 @@ export const Sidebar: React.FC<{ onCloseMobile?: () => void }> = ({ onCloseMobil
     <aside className="w-full h-full flex flex-col pt-8 pb-6 px-4">
       {/* Brand */}
       <div className="flex items-center gap-3 px-4 mb-10">
-        <div className="w-7 h-7 rounded-md bg-black flex items-center justify-center text-white">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
-            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-          </svg>
-        </div>
+        <img src="/logo.jpg" alt="FlowOps Logo" className="w-7 h-7 rounded-md object-cover shadow-sm" />
         <h1 className="font-display font-bold text-xl text-black tracking-tight">FlowOps</h1>
       </div>
 
@@ -125,12 +121,12 @@ export const Sidebar: React.FC<{ onCloseMobile?: () => void }> = ({ onCloseMobil
         )}
       </div>
 
-      {/* User Footer - Removed since we put user in header, adding a generic settings gear */}
+      {/* Footer Support Link */}
       <div className="pt-4">
-        <NavLink to="/settings" className="flex items-center gap-3 px-4 py-2.5 text-[13px] font-semibold text-slate-500 hover:text-black hover:bg-black/5 rounded-full">
-          <Settings className="w-[18px] h-[18px]" strokeWidth={2.5} />
-          Settings
-        </NavLink>
+        <a href="mailto:support@flowops.com" className="flex items-center gap-3 px-4 py-2.5 text-[13px] font-semibold text-slate-500 hover:text-black hover:bg-black/5 rounded-full">
+          <HelpCircle className="w-[18px] h-[18px]" strokeWidth={2.5} />
+          Help & Support
+        </a>
       </div>
     </aside>
   );
