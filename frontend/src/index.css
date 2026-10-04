@@ -37,9 +37,108 @@
   }
   /* Hide scrollbar for IE, Edge and Firefox */
   .hide-scrollbar {
-    -ms-overflow-style: none;  /* IE and Edge */
-    scrollbar-width: none;  /* Firefox */
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
+}
+
+/* =====================================================
+   GLOBAL DARK MODE TEXT VISIBILITY OVERRIDES
+   These cascade over Tailwind utilities to ensure all
+   dark text colors become readable in dark mode.
+   ===================================================== */
+
+/* Primary text — headings, labels, values */
+.dark .text-slate-900,
+.dark .text-slate-950 {
+  color: #f1f5f9 !important;
+}
+
+/* Secondary strong text */
+.dark .text-slate-800 {
+  color: #e2e8f0 !important;
+}
+
+/* Medium text — descriptions, subtitles */
+.dark .text-slate-700 {
+  color: #cbd5e1 !important;
+}
+
+/* Lighter text — hints, secondary labels */
+.dark .text-slate-600 {
+  color: #94a3b8 !important;
+}
+
+/* Muted/placeholder text — keep as-is, already readable */
+.dark .text-slate-500 {
+  color: #64748b !important;
+}
+
+/* Background fixes — white cards become dark cards */
+.dark .bg-white {
+  background-color: #1e293b !important;
+}
+
+.dark .bg-slate-50 {
+  background-color: #0f172a !important;
+}
+
+.dark .bg-slate-100 {
+  background-color: #1e293b !important;
+}
+
+.dark .bg-slate-200 {
+  background-color: #334155 !important;
+}
+
+/* Border fixes */
+.dark .border-slate-100 {
+  border-color: #334155 !important;
+}
+
+.dark .border-slate-200 {
+  border-color: #334155 !important;
+}
+
+/* Hover overrides for backgrounds */
+.dark .hover\:bg-slate-50:hover {
+  background-color: #1e293b !important;
+}
+
+.dark .hover\:bg-slate-100:hover {
+  background-color: #334155 !important;
+}
+
+.dark .hover\:bg-slate-200:hover {
+  background-color: #475569 !important;
+}
+
+/* Input/form backgrounds in dark mode */
+.dark input,
+.dark textarea,
+.dark select {
+  background-color: #0f172a !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #64748b !important;
+}
+
+/* Dividers */
+.dark .divide-slate-100 > * + * {
+  border-color: #334155 !important;
+}
+
+/* Custom scrollbar for dark mode */
+.dark::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+.dark::-webkit-scrollbar-thumb:hover {
+  background: #475569;
 }
 
 /* Custom scrollbar for modern SaaS feel */
@@ -60,7 +159,7 @@
   @apply bg-slate-400;
 }
 
-/* Print Stylesheet for Executive PDF / Presentation Prints */
+/* Print Stylesheet */
 @media print {
   body {
     background: #ffffff !important;
@@ -87,3 +186,4 @@
     border: 1px solid #e2e8f0 !important;
   }
 }
+
