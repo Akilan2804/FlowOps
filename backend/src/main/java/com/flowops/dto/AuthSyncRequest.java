@@ -11,4 +11,5 @@ public class AuthSyncRequest {
     private String fullName;
     private String avatarUrl;
     private String orgName;
+    private String role;
 }

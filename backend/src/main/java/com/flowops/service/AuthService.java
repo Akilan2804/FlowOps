@@ -41,9 +41,18 @@ public class AuthService {
                 });
             });
 
-            // Determine role: First user is ADMIN, subsequent users are EMPLOYEE by default
-            long userCount = userRepository.countByOrganizationId(org.getId());
-            User.Role role = (userCount == 0) ? User.Role.ADMIN : User.Role.EMPLOYEE;
+            // Determine role: If provided in request, use it. Otherwise, first user is ADMIN, subsequent users are EMPLOYEE
+            User.Role role;
+            if (request.getRole() != null && !request.getRole().trim().isEmpty()) {
+                try {
+                    role = User.Role.valueOf(request.getRole().trim().toUpperCase());
+                } catch (IllegalArgumentException e) {
+                    role = User.Role.EMPLOYEE;
+                }
+            } else {
+                long userCount = userRepository.countByOrganizationId(org.getId());
+                role = (userCount == 0) ? User.Role.ADMIN : User.Role.EMPLOYEE;
+            }
 
             user = User.builder()
                     .id(request.getId())

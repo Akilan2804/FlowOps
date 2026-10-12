@@ -12,7 +12,7 @@ interface AuthContextType {
   signInWithGoogle: () => Promise<void>;
   signInWithEmail: (email: string) => Promise<void>;
   signInWithPassword: (email: string, password: string) => Promise<void>;
-  signUpWithPassword: (email: string, password: string) => Promise<void>;
+  signUpWithPassword: (email: string, password: string, options?: { fullName?: string; role?: UserRole }) => Promise<void>;
   signOut: () => Promise<void>;
   refreshUser: () => Promise<void>;
   isAdmin: boolean;
@@ -64,6 +64,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         email: spUser.email,
         fullName: spUser.user_metadata?.full_name || spUser.email?.split('@')[0],
         avatarUrl: spUser.user_metadata?.avatar_url,
+        role: spUser.user_metadata?.role,
       });
       // Always fetch the latest profile from backend DB (preserves edited name/photo)
       const profileRes = await api.get<User>('/profile');
@@ -76,7 +77,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         email: spUser.email || 'demo@flowops.io',
         fullName: spUser.user_metadata?.full_name || 'Demo User',
         avatarUrl: spUser.user_metadata?.avatar_url,
-        role: 'ADMIN',
+        role: (spUser.user_metadata?.role as UserRole) || 'ADMIN',
         status: 'ACTIVE',
         createdAt: new Date().toISOString(),
       });
@@ -122,12 +123,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (error) throw error;
   };
 
-  const signUpWithPassword = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signUp({
+  const signUpWithPassword = async (email: string, password: string, options?: { fullName?: string; role?: UserRole }) => {
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
+      options: {
+        data: {
+          full_name: options?.fullName,
+          role: options?.role || 'EMPLOYEE',
+        },
+      },
     });
     if (error) throw error;
+
+    // If session is returned immediately (email confirmation disabled in Supabase), sync right away
+    if (data?.user) {
+      await syncUserWithBackend(data.user);
+    }
   };
 
   const signOut = async () => {
