@@ -1,47 +1,68 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { Eye, EyeOff, Sparkles, UserCheck, Shield } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { UserRole } from '../../types';
 import './LoginPage.css';
 
 export const LoginPage: React.FC = () => {
   const [isSignUp, setIsSignUp] = useState(false);
 
-  // Form State
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [role, setRole] = useState<UserRole>('EMPLOYEE');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  // Sign In Form State
+  const [signInEmail, setSignInEmail] = useState('');
+  const [signInPassword, setSignInPassword] = useState('');
+  const [showSignInPassword, setShowSignInPassword] = useState(false);
 
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  // Sign Up Form State
+  const [signUpFullName, setSignUpFullName] = useState('');
+  const [signUpEmail, setSignUpEmail] = useState('');
+  const [signUpRole, setSignUpRole] = useState<UserRole>('EMPLOYEE');
+  const [signUpPassword, setSignUpPassword] = useState('');
+  const [signUpConfirmPassword, setSignUpConfirmPassword] = useState('');
+  const [showSignUpPassword, setShowSignUpPassword] = useState(false);
+  const [showSignUpConfirmPassword, setShowSignUpConfirmPassword] = useState(false);
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  const { signInWithGoogle, signInWithPassword, signUpWithPassword } = useAuth();
+  const { signInWithGoogle, signInWithGithub, signInWithPassword, signUpWithPassword } = useAuth();
   const navigate = useNavigate();
 
+  // Social Auth Handlers
   const handleGoogleSignIn = async () => {
     try {
       setLoading(true);
       setError(null);
       await signInWithGoogle();
     } catch (err: any) {
-      setError(err.message || 'Failed to sign in with Google');
+      setError(err.message || 'Failed to authenticate with Google');
       setLoading(false);
     }
   };
 
+  const handleGithubSignIn = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      await signInWithGithub();
+    } catch (err: any) {
+      setError(err.message || 'Failed to authenticate with GitHub');
+      setLoading(false);
+    }
+  };
+
+  // Sign In Submit
   const handleSignInSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setSuccessMessage(null);
 
+    const email = signInEmail.trim();
+    const password = signInPassword;
+
     if (!email || !password) {
-      setError('Please enter your email and password');
+      setError('Please enter both your email and password');
       return;
     }
 
@@ -50,27 +71,33 @@ export const LoginPage: React.FC = () => {
       await signInWithPassword(email, password);
       navigate('/');
     } catch (err: any) {
-      setError(err.message || 'Failed to sign in. Please check your credentials.');
+      setError(err.message || 'Failed to sign in. Please verify your email and password.');
     } finally {
       setLoading(false);
     }
   };
 
+  // Sign Up Submit
   const handleSignUpSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setSuccessMessage(null);
 
-    if (!fullName.trim()) {
+    const fullName = signUpFullName.trim();
+    const email = signUpEmail.trim();
+    const password = signUpPassword;
+    const confirmPassword = signUpConfirmPassword;
+
+    if (!fullName) {
       setError('Please enter your full name');
       return;
     }
-    if (!email.trim()) {
+    if (!email) {
       setError('Please enter your work email');
       return;
     }
     if (password.length < 6) {
-      setError('Password must be at least 6 characters');
+      setError('Password must be at least 6 characters long');
       return;
     }
     if (password !== confirmPassword) {
@@ -78,28 +105,65 @@ export const LoginPage: React.FC = () => {
       return;
     }
 
+    // Keep email and password populated in sign in form as backup
+    setSignInEmail(email);
+    setSignInPassword(password);
+
     try {
       setLoading(true);
+      // 1. Register user
       await signUpWithPassword(email, password, {
-        fullName: fullName.trim(),
-        role: role,
+        fullName,
+        role: signUpRole,
       });
-      setSuccessMessage('Account created successfully! Redirecting...');
+
+      // 2. Automatically log in with credentials
+      try {
+        await signInWithPassword(email, password);
+      } catch {
+        // Fallback if already logged in via session
+      }
+
+      setSuccessMessage('Account created successfully! Logging you in...');
       setTimeout(() => {
         navigate('/');
-      }, 1200);
+      }, 800);
     } catch (err: any) {
+      // If user already registered, offer immediate sign in
+      if (err.message && err.message.toLowerCase().includes('already registered')) {
+        setError('This email is already registered. Attempting to sign in...');
+        try {
+          await signInWithPassword(email, password);
+          navigate('/');
+          return;
+        } catch {
+          setIsSignUp(false);
+          setSignInEmail(email);
+          setSignInPassword(password);
+          setError('User already exists. Please enter your password to sign in.');
+          return;
+        }
+      }
       setError(err.message || 'Failed to create account. Please try again.');
     } finally {
       setLoading(false);
     }
   };
 
-  const fillDemo = (roleChoice: 'admin' | 'employee') => {
+  const switchToSignIn = () => {
     setIsSignUp(false);
-    setEmail(roleChoice === 'admin' ? 'admin@flowops.com' : 'employee@flowops.com');
-    setPassword('FlowOps2026!');
     setError(null);
+    setSuccessMessage(null);
+    if (signUpEmail) setSignInEmail(signUpEmail);
+    if (signUpPassword) setSignInPassword(signUpPassword);
+  };
+
+  const switchToSignUp = () => {
+    setIsSignUp(true);
+    setError(null);
+    setSuccessMessage(null);
+    if (signInEmail) setSignUpEmail(signInEmail);
+    if (signInPassword) setSignUpPassword(signInPassword);
   };
 
   return (
@@ -119,18 +183,18 @@ export const LoginPage: React.FC = () => {
       {/* Main Sliding Auth Container */}
       <div className={`auth-container ${isSignUp ? 'active' : ''}`} id="container">
         
-        {/* SIGN UP FORM CONTAINER */}
+        {/* ===================== SIGN UP FORM CONTAINER ===================== */}
         <div className="auth-form-container auth-sign-up">
           <form className="auth-form" onSubmit={handleSignUpSubmit}>
             <h1>Create Account</h1>
             
-            {/* Social Icons */}
+            {/* Functional Social Auth Icons (Google & GitHub) */}
             <div className="auth-social-icons">
               <button 
                 type="button" 
                 onClick={handleGoogleSignIn} 
                 className="auth-social-icon" 
-                title="Sign up with Google"
+                title="Continue with Google"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24">
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -141,22 +205,12 @@ export const LoginPage: React.FC = () => {
               </button>
               <button 
                 type="button" 
-                onClick={() => fillDemo('admin')} 
+                onClick={handleGithubSignIn} 
                 className="auth-social-icon" 
-                title="Sign up with GitHub"
+                title="Continue with GitHub"
               >
                 <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                   <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
-                </svg>
-              </button>
-              <button 
-                type="button" 
-                onClick={() => fillDemo('employee')} 
-                className="auth-social-icon" 
-                title="Sign up with LinkedIn"
-              >
-                <svg className="w-4 h-4 fill-[#0A66C2]" viewBox="0 0 24 24">
-                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
                 </svg>
               </button>
             </div>
@@ -170,7 +224,7 @@ export const LoginPage: React.FC = () => {
               </div>
             )}
             {isSignUp && successMessage && (
-              <div className="w-full mt-2 p-2 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-700">
+              <div className="w-full mt-2 p-2 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-700 font-medium">
                 {successMessage}
               </div>
             )}
@@ -180,8 +234,8 @@ export const LoginPage: React.FC = () => {
               <input
                 type="text"
                 placeholder="Full Name"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
+                value={signUpFullName}
+                onChange={(e) => setSignUpFullName(e.target.value)}
                 required
                 className="auth-input"
               />
@@ -191,8 +245,8 @@ export const LoginPage: React.FC = () => {
               <input
                 type="email"
                 placeholder="Work Email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                value={signUpEmail}
+                onChange={(e) => setSignUpEmail(e.target.value)}
                 required
                 className="auth-input"
               />
@@ -204,8 +258,8 @@ export const LoginPage: React.FC = () => {
                 <button
                   key={r}
                   type="button"
-                  onClick={() => setRole(r)}
-                  className={`auth-role-pill flex-1 ${role === r ? 'active' : ''}`}
+                  onClick={() => setSignUpRole(r)}
+                  className={`auth-role-pill flex-1 ${signUpRole === r ? 'active' : ''}`}
                 >
                   {r.toLowerCase()}
                 </button>
@@ -214,24 +268,38 @@ export const LoginPage: React.FC = () => {
 
             <div className="auth-input-group">
               <input
-                type={showPassword ? 'text' : 'password'}
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                type={showSignUpPassword ? 'text' : 'password'}
+                placeholder="Password (min 6 characters)"
+                value={signUpPassword}
+                onChange={(e) => setSignUpPassword(e.target.value)}
                 required
                 className="auth-input"
               />
+              <button
+                type="button"
+                onClick={() => setShowSignUpPassword(!showSignUpPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
+              >
+                {showSignUpPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
 
             <div className="auth-input-group">
               <input
-                type={showConfirmPassword ? 'text' : 'password'}
+                type={showSignUpConfirmPassword ? 'text' : 'password'}
                 placeholder="Confirm Password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
+                value={signUpConfirmPassword}
+                onChange={(e) => setSignUpConfirmPassword(e.target.value)}
                 required
                 className="auth-input"
               />
+              <button
+                type="button"
+                onClick={() => setShowSignUpConfirmPassword(!showSignUpConfirmPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
+              >
+                {showSignUpConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
 
             <button type="submit" disabled={loading} className="auth-btn-primary">
@@ -243,7 +311,7 @@ export const LoginPage: React.FC = () => {
               Already have an account?{' '}
               <button
                 type="button"
-                onClick={() => { setIsSignUp(false); setError(null); }}
+                onClick={switchToSignIn}
                 className="text-[#e50914] font-semibold underline"
               >
                 Sign In
@@ -252,18 +320,18 @@ export const LoginPage: React.FC = () => {
           </form>
         </div>
 
-        {/* SIGN IN FORM CONTAINER */}
+        {/* ===================== SIGN IN FORM CONTAINER ===================== */}
         <div className="auth-form-container auth-sign-in">
           <form className="auth-form" onSubmit={handleSignInSubmit}>
             <h1>Sign In</h1>
             
-            {/* Social Icons */}
+            {/* Functional Social Auth Icons (Google & GitHub) */}
             <div className="auth-social-icons">
               <button 
                 type="button" 
                 onClick={handleGoogleSignIn} 
                 className="auth-social-icon" 
-                title="Sign in with Google"
+                title="Continue with Google"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24">
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -274,69 +342,37 @@ export const LoginPage: React.FC = () => {
               </button>
               <button 
                 type="button" 
-                onClick={() => fillDemo('admin')} 
+                onClick={handleGithubSignIn} 
                 className="auth-social-icon" 
-                title="Sign in with GitHub"
+                title="Continue with GitHub"
               >
                 <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                   <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
-                </svg>
-              </button>
-              <button 
-                type="button" 
-                onClick={() => fillDemo('employee')} 
-                className="auth-social-icon" 
-                title="Sign in with LinkedIn"
-              >
-                <svg className="w-4 h-4 fill-[#0A66C2]" viewBox="0 0 24 24">
-                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
                 </svg>
               </button>
             </div>
 
             <span>Sign in With Email & Password</span>
 
-            {/* Quick Demo Access Pills */}
-            <div className="flex items-center justify-center gap-2 my-2.5">
-              <button
-                type="button"
-                onClick={() => fillDemo('admin')}
-                className="auth-demo-pill"
-                title="Auto-fill Demo Admin"
-              >
-                <Shield className="w-3.5 h-3.5 text-[#e50914]" />
-                Demo Admin
-              </button>
-              <button
-                type="button"
-                onClick={() => fillDemo('employee')}
-                className="auth-demo-pill"
-                title="Auto-fill Demo Employee"
-              >
-                <UserCheck className="w-3.5 h-3.5 text-[#e50914]" />
-                Demo Employee
-              </button>
-            </div>
-
             {/* Error / Success Alerts */}
             {!isSignUp && error && (
-              <div className="w-full mb-2 p-2 bg-red-50 border border-red-200 rounded-lg text-xs text-red-600">
+              <div className="w-full my-2 p-2 bg-red-50 border border-red-200 rounded-lg text-xs text-red-600">
                 {error}
               </div>
             )}
             {!isSignUp && successMessage && (
-              <div className="w-full mb-2 p-2 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-700">
+              <div className="w-full my-2 p-2 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-700 font-medium">
                 {successMessage}
               </div>
             )}
 
             {/* Inputs */}
-            <div className="auth-input-group">
+            <div className="auth-input-group mt-2">
               <input
                 type="email"
                 placeholder="Enter E-mail"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                value={signInEmail}
+                onChange={(e) => setSignInEmail(e.target.value)}
                 required
                 className="auth-input"
               />
@@ -344,25 +380,21 @@ export const LoginPage: React.FC = () => {
 
             <div className="auth-input-group">
               <input
-                type={showPassword ? 'text' : 'password'}
+                type={showSignInPassword ? 'text' : 'password'}
                 placeholder="Enter Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                value={signInPassword}
+                onChange={(e) => setSignInPassword(e.target.value)}
                 required
                 className="auth-input"
               />
               <button
                 type="button"
-                onClick={() => setShowPassword(!showPassword)}
+                onClick={() => setShowSignInPassword(!showSignInPassword)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
               >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {showSignInPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
-
-            <a href="#forgot" onClick={(e) => { e.preventDefault(); fillDemo('admin'); }}>
-              Forgot Password?
-            </a>
 
             <button type="submit" disabled={loading} className="auth-btn-primary">
               {loading ? 'Signing In...' : 'Sign In'}
@@ -373,7 +405,7 @@ export const LoginPage: React.FC = () => {
               Don't have an account?{' '}
               <button
                 type="button"
-                onClick={() => { setIsSignUp(true); setError(null); }}
+                onClick={switchToSignUp}
                 className="text-[#e50914] font-semibold underline"
               >
                 Sign Up
@@ -382,11 +414,11 @@ export const LoginPage: React.FC = () => {
           </form>
         </div>
 
-        {/* SLIDING TOGGLE OVERLAY CONTAINER (Desktop Animation) */}
+        {/* ===================== SLIDING TOGGLE OVERLAY CONTAINER ===================== */}
         <div className="auth-toggle-container">
           <div className="auth-toggle">
             
-            {/* Left Panel: Shown when in Sign Up mode (Redirect to Sign In) */}
+            {/* Left Panel: Shown when in Sign Up mode (Click to go to Sign In) */}
             <div className="auth-toggle-panel auth-toggle-left">
               <h1>
                 Welcome To <br /> FlowOps
@@ -396,13 +428,13 @@ export const LoginPage: React.FC = () => {
                 type="button" 
                 className="auth-btn-ghost" 
                 id="login" 
-                onClick={() => { setIsSignUp(false); setError(null); setSuccessMessage(null); }}
+                onClick={switchToSignIn}
               >
                 Sign In
               </button>
             </div>
 
-            {/* Right Panel: Shown when in Sign In mode (Redirect to Sign Up) */}
+            {/* Right Panel: Shown when in Sign In mode (Click to go to Sign Up) */}
             <div className="auth-toggle-panel auth-toggle-right">
               <h1>Hello World</h1>
               <p>Sign up now and enjoy our site</p>
@@ -410,7 +442,7 @@ export const LoginPage: React.FC = () => {
                 type="button" 
                 className="auth-btn-ghost" 
                 id="register" 
-                onClick={() => { setIsSignUp(true); setError(null); setSuccessMessage(null); }}
+                onClick={switchToSignUp}
               >
                 Sign Up
               </button>

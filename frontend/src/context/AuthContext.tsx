@@ -10,6 +10,7 @@ interface AuthContextType {
   session: Session | null;
   loading: boolean;
   signInWithGoogle: () => Promise<void>;
+  signInWithGithub: () => Promise<void>;
   signInWithEmail: (email: string) => Promise<void>;
   signInWithPassword: (email: string, password: string) => Promise<void>;
   signUpWithPassword: (email: string, password: string, options?: { fullName?: string; role?: UserRole }) => Promise<void>;
@@ -105,6 +106,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (error) throw error;
   };
 
+  const signInWithGithub = async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'github',
+      options: {
+        redirectTo: window.location.origin,
+      },
+    });
+    if (error) throw error;
+  };
+
   const signInWithEmail = async (email: string) => {
     const { error } = await supabase.auth.signInWithOtp({
       email,
@@ -136,9 +147,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
     if (error) throw error;
 
-    // If session is returned immediately (email confirmation disabled in Supabase), sync right away
-    if (data?.user) {
+    // If session is returned immediately, sync right away
+    if (data?.session && data?.user) {
       await syncUserWithBackend(data.user);
+    } else {
+      // Auto-sign in with credentials
+      try {
+        await signInWithPassword(email, password);
+      } catch (e) {
+        console.warn('Auto sign-in note:', e);
+      }
     }
   };
 
@@ -160,6 +178,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         session,
         loading,
         signInWithGoogle,
+        signInWithGithub,
         signInWithEmail,
         signInWithPassword,
         signUpWithPassword,
