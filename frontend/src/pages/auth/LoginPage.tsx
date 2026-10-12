@@ -167,7 +167,7 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="auth-page-wrapper">
+    <div className="auth-page-wrapper login-standalone">
       {/* Top Floating Brand Header */}
       <div className="absolute top-6 left-7 sm:top-8 sm:left-10 z-20 flex items-center gap-2.5">
         <img 
