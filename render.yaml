@@ -20,7 +20,7 @@ services:
       - key: SUPABASE_SERVICE_KEY
         sync: false
       - key: FRONTEND_URL
-        value: https://flow-ops-gray.vercel.app,https://flowops.vercel.app,http://localhost:5173
+        value: https://flow-ops-gray.vercel.app,http://localhost:5173
 
   # Frontend - React/Vite on Render Static Site
   - type: web
