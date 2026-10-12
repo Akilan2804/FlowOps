@@ -29,7 +29,7 @@ public class IntegrationService {
     public SlackIntegrationDto getSlackConfig(UUID userId) {
         UUID orgId = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"))
-                .getOrgId();
+                .getOrganization().getId();
 
         Organization org = organizationRepository.findById(orgId)
                 .orElseThrow(() -> new ResourceNotFoundException("Organization not found"));
@@ -52,7 +52,7 @@ public class IntegrationService {
     public SlackIntegrationDto saveSlackConfig(UUID userId, SlackIntegrationDto request) {
         UUID orgId = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"))
-                .getOrgId();
+                .getOrganization().getId();
 
         Organization org = organizationRepository.findById(orgId)
                 .orElseThrow(() -> new ResourceNotFoundException("Organization not found"));
