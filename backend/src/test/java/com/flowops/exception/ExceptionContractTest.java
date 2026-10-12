@@ -27,6 +27,7 @@ class ExceptionContractTest {
     }
 
     private static HttpStatus statusOf(Class<? extends RuntimeException> exceptionType) {
-        return exceptionType.getAnnotation(ResponseStatus.class).value();
+        ResponseStatus annotation = exceptionType.getAnnotation(ResponseStatus.class);
+        return annotation != null ? annotation.value() : null;
     }
 }

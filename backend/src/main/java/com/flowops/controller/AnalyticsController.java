@@ -2,6 +2,7 @@ package com.flowops.controller;
 
 import com.flowops.dto.DashboardStatsDto;
 import com.flowops.entity.User;
+import com.flowops.exception.ResourceNotFoundException;
 import com.flowops.repository.UserRepository;
 import com.flowops.security.UserPrincipal;
 import com.flowops.service.AnalyticsService;
@@ -23,7 +24,7 @@ public class AnalyticsController {
     @GetMapping("/dashboard")
     public ResponseEntity<DashboardStatsDto> getDashboardStats(@AuthenticationPrincipal UserPrincipal userPrincipal) {
         User currentUser = userRepository.findById(userPrincipal.getId())
-                .orElseThrow(() -> new com.flowops.exception.ResourceNotFoundException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         DashboardStatsDto stats = analyticsService.getDashboardStats(userPrincipal.getOrgId(), currentUser);
         return ResponseEntity.ok(stats);
     }
