@@ -105,9 +105,15 @@
   color-scheme: light !important;
 }
 
-.login-standalone h1,
+.login-standalone .auth-form h1,
 .auth-page-wrapper .auth-form h1 {
   color: #111827 !important;
+}
+
+.login-standalone .auth-toggle-panel h1,
+.auth-page-wrapper .auth-toggle-panel h1,
+.auth-toggle-panel h1 {
+  color: #ffffff !important;
 }
 
 .login-standalone .bg-white,

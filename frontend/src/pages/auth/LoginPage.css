@@ -293,7 +293,7 @@
     font-weight: 800;
     line-height: 1.25;
     letter-spacing: -0.5px;
-    color: #ffffff;
+    color: #ffffff !important;
   }
 
   .auth-toggle-left {
@@ -346,7 +346,7 @@
   .auth-toggle-panel h1 {
     font-size: 22px;
     font-weight: 700;
-    color: #fff;
+    color: #ffffff !important;
   }
 
   .auth-form-container {
