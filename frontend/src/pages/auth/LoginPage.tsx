@@ -82,12 +82,12 @@ export const LoginPage: React.FC = () => {
       <div className="relative z-10 w-full max-w-[390px] sm:max-w-[415px] mx-4 my-6">
         <div className="bg-gradient-to-b from-white/90 via-white/85 to-white/95 backdrop-blur-2xl rounded-[34px] p-7 sm:p-9 shadow-[0_20px_50px_rgba(14,116,144,0.12),0_8px_25px_rgba(0,0,0,0.06),0_0_0_1px_rgba(255,255,255,0.85)] border border-white/80">
           
-          {/* Top Logo Badge above Sign in with email */}
-          <div className="w-16 h-16 mx-auto mb-4 rounded-[22px] bg-white shadow-[0_8px_25px_rgba(14,165,233,0.14),0_2px_6px_rgba(0,0,0,0.04)] border border-slate-100/80 flex items-center justify-center p-2 transition-all duration-300 hover:scale-105 hover:shadow-[0_12px_32px_rgba(14,165,233,0.22)]">
+          {/* Fiery Phoenix Badge above Sign in with email */}
+          <div className="w-16 h-16 mx-auto mb-4 rounded-[22px] bg-white shadow-[0_8px_25px_rgba(249,115,22,0.18),0_2px_6px_rgba(0,0,0,0.04)] border border-orange-100/70 flex items-center justify-center p-2 transition-all duration-300 hover:scale-105 hover:shadow-[0_12px_32px_rgba(249,115,22,0.28)] group">
             <img 
-              src="/logo.png" 
-              alt="FlowOps Logo" 
-              className="w-full h-full object-contain filter drop-shadow-[0_2px_6px_rgba(0,0,0,0.15)]"
+              src="/phoenix.png" 
+              alt="Fiery Phoenix" 
+              className="w-full h-full object-contain filter drop-shadow-[0_3px_8px_rgba(234,88,12,0.3)] transition-transform duration-300 group-hover:scale-110"
             />
           </div>
 
