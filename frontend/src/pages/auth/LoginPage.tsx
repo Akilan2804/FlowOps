@@ -44,7 +44,7 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="relative min-h-screen w-full flex items-center justify-center overflow-hidden font-sans select-none bg-[#90c4ee]">
+    <div className="login-standalone relative min-h-screen w-full flex items-center justify-center overflow-hidden font-sans select-none bg-[#90c4ee]">
       {/* Sky & Clouds Background */}
       <div 
         className="absolute inset-0 bg-cover bg-bottom bg-no-repeat transition-all duration-700"
@@ -190,7 +190,7 @@ export const LoginPage: React.FC = () => {
               type="button"
               onClick={handleGoogleSignIn}
               disabled={loading}
-              className="flex items-center justify-center py-2.5 sm:py-3 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.03)] transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="social-btn flex items-center justify-center py-2.5 sm:py-3 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.03)] transition-all hover:scale-[1.02] active:scale-[0.98]"
               title="Sign in with Google"
             >
               <svg className="w-4 h-4 sm:w-4.5 sm:h-4.5" viewBox="0 0 24 24">
@@ -205,7 +205,7 @@ export const LoginPage: React.FC = () => {
             <button
               type="button"
               onClick={() => fillDemo('admin')}
-              className="flex items-center justify-center py-2.5 sm:py-3 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.03)] transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="social-btn flex items-center justify-center py-2.5 sm:py-3 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.03)] transition-all hover:scale-[1.02] active:scale-[0.98]"
               title="Sign in with Facebook"
             >
               <svg className="w-4 h-4 sm:w-4.5 sm:h-4.5" viewBox="0 0 24 24">
@@ -221,7 +221,7 @@ export const LoginPage: React.FC = () => {
             <button
               type="button"
               onClick={() => fillDemo('employee')}
-              className="flex items-center justify-center py-2.5 sm:py-3 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.03)] transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="social-btn flex items-center justify-center py-2.5 sm:py-3 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.03)] transition-all hover:scale-[1.02] active:scale-[0.98]"
               title="Sign in with Apple"
             >
               <svg className="w-4 h-4 sm:w-4.5 sm:h-4.5 fill-black" viewBox="0 0 24 24">

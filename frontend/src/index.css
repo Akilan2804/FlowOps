@@ -48,83 +48,90 @@
    dark text colors become readable in dark mode.
    ===================================================== */
 
-/* Primary text — headings, labels, values */
-.dark .text-slate-900,
-.dark .text-slate-950 {
+/* Global dark mode overrides - excluding dedicated standalone styled pages like LoginPage */
+.dark :not(.login-standalone) .text-slate-900,
+.dark :not(.login-standalone) .text-slate-950 {
   color: #f1f5f9 !important;
 }
 
-/* Secondary strong text */
-.dark .text-slate-800 {
+.dark :not(.login-standalone) .text-slate-800 {
   color: #e2e8f0 !important;
 }
 
-/* Medium text — descriptions, subtitles */
-.dark .text-slate-700 {
+.dark :not(.login-standalone) .text-slate-700 {
   color: #cbd5e1 !important;
 }
 
-/* Lighter text — hints, secondary labels */
-.dark .text-slate-600 {
+.dark :not(.login-standalone) .text-slate-600 {
   color: #94a3b8 !important;
 }
 
-/* Muted/placeholder text — keep as-is, already readable */
-.dark .text-slate-500 {
+.dark :not(.login-standalone) .text-slate-500 {
   color: #64748b !important;
 }
 
 /* Background fixes — white cards become dark cards */
-.dark .bg-white {
+.dark :not(.login-standalone) .bg-white {
   background-color: #1e293b !important;
 }
 
-.dark .bg-slate-50 {
+.dark :not(.login-standalone) .bg-slate-50 {
   background-color: #0f172a !important;
 }
 
-.dark .bg-slate-100 {
+.dark :not(.login-standalone) .bg-slate-100 {
   background-color: #1e293b !important;
 }
 
-.dark .bg-slate-200 {
+.dark :not(.login-standalone) .bg-slate-200 {
   background-color: #334155 !important;
 }
 
-/* Border fixes */
-.dark .border-slate-100 {
-  border-color: #334155 !important;
-}
-
-.dark .border-slate-200 {
-  border-color: #334155 !important;
-}
-
-/* Hover overrides for backgrounds */
-.dark .hover\:bg-slate-50:hover {
-  background-color: #1e293b !important;
-}
-
-.dark .hover\:bg-slate-100:hover {
-  background-color: #334155 !important;
-}
-
-.dark .hover\:bg-slate-200:hover {
-  background-color: #475569 !important;
-}
-
-/* Input/form backgrounds in dark mode */
-.dark input,
-.dark textarea,
-.dark select {
+/* Input/form backgrounds in dark mode for dashboard */
+.dark :not(.login-standalone) input,
+.dark :not(.login-standalone) textarea,
+.dark :not(.login-standalone) select {
   background-color: #0f172a !important;
   color: #f1f5f9 !important;
   border-color: #334155 !important;
 }
 
-.dark input::placeholder,
-.dark textarea::placeholder {
+.dark :not(.login-standalone) input::placeholder,
+.dark :not(.login-standalone) textarea::placeholder {
   color: #64748b !important;
+}
+
+/* Explicit protection for LoginPage standalone theme (always light glassmorphic regardless of system dark mode) */
+.login-standalone {
+  color-scheme: light !important;
+}
+
+.login-standalone h1 {
+  color: #0f172a !important;
+}
+
+.login-standalone p {
+  color: #64748b !important;
+}
+
+.login-standalone .bg-white {
+  background-color: #ffffff !important;
+}
+
+.login-standalone input {
+  background-color: #f1f3f7 !important;
+  color: #1e293b !important;
+  border-color: transparent !important;
+}
+
+.login-standalone input::placeholder {
+  color: #94a3b8 !important;
+}
+
+.login-standalone .social-btn {
+  background-color: #ffffff !important;
+  color: #1e293b !important;
+  border-color: #e2e8f0 !important;
 }
 
 /* Dividers */
