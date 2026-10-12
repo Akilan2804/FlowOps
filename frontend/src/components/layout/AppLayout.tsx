@@ -8,17 +8,17 @@ export const AppLayout: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <div className="flex items-center justify-center h-screen bg-[#e8e9eb] dark:bg-slate-950 p-4 sm:p-6 lg:p-8 overflow-hidden font-sans text-slate-900 dark:text-slate-100 selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black relative">
+    <div className="flex items-center justify-center h-screen bg-[#1b1b1b] p-4 sm:p-6 lg:p-8 overflow-hidden font-sans text-slate-900 dark:text-slate-100 selection:bg-[#e50914] selection:text-white relative">
       
-      {/* Background Mesh */}
+      {/* Background Mesh matching Login Luxury Theme */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-[20%] -left-[10%] w-[70%] h-[70%] bg-white/60 dark:bg-slate-800/30 blur-[100px] rounded-full" />
-        <div className="absolute top-[40%] -right-[20%] w-[60%] h-[60%] bg-white/40 dark:bg-slate-700/20 blur-[120px] rounded-full" />
-        <div className="absolute -bottom-[20%] left-[20%] w-[50%] h-[50%] bg-slate-200/50 dark:bg-slate-800/40 blur-[100px] rounded-full" />
+        <div className="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] bg-[#e50914]/15 blur-[140px] rounded-full" />
+        <div className="absolute top-[40%] -right-[15%] w-[50%] h-[50%] bg-[#e50914]/10 blur-[130px] rounded-full" />
+        <div className="absolute -bottom-[20%] left-[20%] w-[45%] h-[45%] bg-white/5 blur-[120px] rounded-full" />
       </div>
 
       {/* Main Glass App Container */}
-      <div className="relative z-10 w-full h-full max-w-[1600px] mx-auto bg-white/40 dark:bg-slate-900/60 backdrop-blur-3xl border border-white/60 dark:border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.04)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] rounded-[2.5rem] flex overflow-hidden">
+      <div className="relative z-10 w-full h-full max-w-[1600px] mx-auto bg-[#fbfbfb] dark:bg-[#18181b] backdrop-blur-3xl border border-white/80 dark:border-zinc-800 shadow-[0_15px_45px_rgba(0,0,0,0.4),0_0_35px_rgba(229,9,20,0.06)] rounded-[2.5rem] flex overflow-hidden">
         
         {/* Sidebar */}
         <div className="hidden md:flex flex-col h-full shrink-0 w-[240px] border-r border-white/30 dark:border-white/10">

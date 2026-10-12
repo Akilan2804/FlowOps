@@ -12,21 +12,21 @@ export default {
         display: ['Outfit', 'sans-serif'],
       },
       colors: {
-        // Deep Oceanic Blue to Cyan (matches the F mark and Arrow)
+        // Luxury Crimson Red Palette (Matches Sign In / Sign Up theme)
         brand: {
-          50: '#f0f9ff',
-          100: '#e0f2fe',
-          200: '#bae6fd',
-          300: '#7dd3fc',
-          400: '#38bdf8',
-          500: '#0ea5e9', // Base bright cyan arrow
-          600: '#0284c7', // Mid dark blue
-          700: '#0369a1',
-          800: '#075985', // Deep navy
-          900: '#0c4a6e', // The darkest part of the 'F' mark
-          950: '#082f49',
+          50: '#fff1f2',
+          100: '#ffe4e6',
+          200: '#fecdd3',
+          300: '#fda4af',
+          400: '#fb7185',
+          500: '#f43f5e',
+          600: '#e50914', // Base signature red
+          700: '#be123c',
+          800: '#9f1239',
+          900: '#881337',
+          950: '#4c0519',
         },
-        // Bronze / Gold accent (matches the metallic plate behind the F)
+        // Bronze / Warm Charcoal accents
         accent: {
           50: '#fcfaf5',
           100: '#f7f2e6',
@@ -35,13 +35,13 @@ export default {
           400: '#cfa676',
           500: '#c18a53',
           600: '#b47444',
-          700: '#965a39', // Logo bronze edge
+          700: '#965a39',
           800: '#7a4a32',
           900: '#623d2b',
           950: '#341f15',
         },
         surface: {
-          dark: '#0a0f18', // Slight navy tint to the dark mode
+          dark: '#1b1b1b', // Matches login luxury dark backdrop
           light: '#ffffff',
           gray: '#f4f5f8'
         }

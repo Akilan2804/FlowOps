@@ -56,17 +56,17 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
         <div className="flex items-center gap-3">
           <button 
             onClick={() => navigate('/tasks')}
-            className="hidden sm:flex items-center gap-2 bg-black dark:bg-white text-white dark:text-slate-900 px-5 py-2.5 rounded-full text-[13px] font-semibold hover:bg-slate-800 dark:hover:bg-slate-100 transition-colors"
+            className="hidden sm:flex items-center gap-2 bg-[#e50914] hover:bg-[#c50711] text-white px-5 py-2.5 rounded-full text-[13px] font-semibold shadow-md shadow-[#e50914]/25 transition-all hover:scale-[1.02] active:scale-[0.98]"
           >
             <Plus className="w-4 h-4" /> Create
           </button>
 
           <button 
             onClick={() => setIsSearchOpen(true)}
-            className="w-10 h-10 bg-white dark:bg-slate-700 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-200 shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:shadow-[0_4px_15px_rgba(0,0,0,0.08)] transition-all cursor-pointer"
+            className="w-10 h-10 bg-white dark:bg-slate-700 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-200 shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:shadow-[0_4px_15px_rgba(229,9,20,0.15)] hover:text-[#e50914] transition-all cursor-pointer"
             title="Search FlowOps"
           >
-            <Search className="w-4 h-4 text-slate-700" strokeWidth={2.5} />
+            <Search className="w-4 h-4" strokeWidth={2.5} />
           </button>
 
           <div className="bg-white dark:bg-slate-700 rounded-full shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center">
@@ -81,7 +81,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
             {user?.avatarUrl ? (
               <img src={user.avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
             ) : (
-              <div className="w-full h-full flex items-center justify-center bg-black text-white text-sm font-bold">
+              <div className="w-full h-full flex items-center justify-center bg-[#e50914] text-white text-sm font-bold shadow-sm">
                 {user?.fullName?.charAt(0) || 'U'}
               </div>
             )}

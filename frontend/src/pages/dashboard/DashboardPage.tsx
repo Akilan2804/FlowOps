@@ -224,14 +224,14 @@ export const DashboardPage: React.FC = () => {
   };
 
   const completionPct = Math.round(s.taskCompletionRate ?? 85);
-  const radialData = [{ name: 'Progress', value: completionPct, fill: '#000000' }];
+  const radialData = [{ name: 'Progress', value: completionPct, fill: '#e50914' }];
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-10 relative">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-24 right-8 z-50 bg-slate-900 dark:bg-white dark:text-slate-900 text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 animate-in fade-in slide-in-from-top-4 duration-200 border border-slate-800 dark:border-slate-200">
-          <Check className="w-4 h-4 text-emerald-400 dark:text-emerald-600" />
+        <div className="fixed top-24 right-8 z-50 bg-[#1b1b1b] text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 animate-in fade-in slide-in-from-top-4 duration-200 border border-zinc-700">
+          <Check className="w-4 h-4 text-[#e50914]" />
           {toastMessage}
         </div>
       )}
@@ -252,14 +252,14 @@ export const DashboardPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
         {/* 1. Overall Information */}
-        <div className="lg:col-span-5 bg-[#121316] rounded-[2.5rem] p-7 text-white shadow-xl flex flex-col justify-between relative overflow-hidden">
+        <div className="lg:col-span-5 bg-[#1b1b1b] rounded-[2.5rem] p-7 text-white shadow-xl border border-zinc-850 flex flex-col justify-between relative overflow-hidden">
           <div>
             <div className="flex justify-between items-center mb-8 relative">
               <h2 className="text-lg font-display font-bold text-white tracking-wide">Overall Information</h2>
               <div className="flex gap-2 text-slate-400">
                 <button 
                   onClick={() => handleShare('Overall Information', `📊 FlowOps Stats: ${s.totalTasks} tasks, ${s.activeProjects} active projects, ${completionPct}% completion rate.`)}
-                  className="p-1.5 hover:text-white rounded-full transition-colors"
+                  className="p-1.5 hover:text-[#e50914] rounded-full transition-colors"
                   title="Share Dashboard Stats"
                 >
                   <Share2 className="w-4 h-4" />
@@ -272,16 +272,16 @@ export const DashboardPage: React.FC = () => {
                     <MoreVertical className="w-4 h-4" />
                   </button>
                   {isOptionsOpen && (
-                    <div className="absolute right-0 mt-2 w-48 bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl z-50 p-2 text-xs font-medium">
+                    <div className="absolute right-0 mt-2 w-48 bg-[#18181b] border border-zinc-700 rounded-2xl shadow-2xl z-50 p-2 text-xs font-medium">
                       <button 
                         onClick={() => { loadDashboardData(); setIsOptionsOpen(false); showToast('🔄 Data refreshed!'); }}
-                        className="w-full text-left px-3 py-2 hover:bg-slate-800 rounded-xl flex items-center gap-2 text-slate-300"
+                        className="w-full text-left px-3 py-2 hover:bg-zinc-800 rounded-xl flex items-center gap-2 text-slate-300 hover:text-white"
                       >
                         <RefreshCw className="w-3.5 h-3.5" /> Refresh Stats
                       </button>
                       <button 
                         onClick={() => { handleDownloadReport(); setIsOptionsOpen(false); }}
-                        className="w-full text-left px-3 py-2 hover:bg-slate-800 rounded-xl flex items-center gap-2 text-slate-300"
+                        className="w-full text-left px-3 py-2 hover:bg-zinc-800 rounded-xl flex items-center gap-2 text-slate-300 hover:text-white"
                       >
                         <Download className="w-3.5 h-3.5" /> Export Data CSV
                       </button>
@@ -304,18 +304,18 @@ export const DashboardPage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-3 gap-3">
-            <div className="bg-white text-slate-900 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
-              <Target className="w-5 h-5 text-slate-900 mb-1" />
+            <div className="bg-white dark:bg-zinc-900 text-slate-900 dark:text-white rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm border border-slate-100 dark:border-zinc-800">
+              <Target className="w-5 h-5 text-[#e50914] mb-1" />
               <span className="text-2xl font-bold font-display">{s.totalTasks || 43}</span>
               <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">Tasks</span>
             </div>
-            <div className="bg-white text-slate-900 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
-              <Loader2 className="w-5 h-5 text-slate-900 mb-1 animate-spin-slow" />
+            <div className="bg-white dark:bg-zinc-900 text-slate-900 dark:text-white rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm border border-slate-100 dark:border-zinc-800">
+              <Loader2 className="w-5 h-5 text-[#e50914] mb-1 animate-spin-slow" />
               <span className="text-2xl font-bold font-display">{s.myPendingTasks || 14}</span>
               <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">In Progress</span>
             </div>
-            <div className="bg-white text-slate-900 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
-              <CheckCircle2 className="w-5 h-5 text-slate-900 mb-1" />
+            <div className="bg-white dark:bg-zinc-900 text-slate-900 dark:text-white rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm border border-slate-100 dark:border-zinc-800">
+              <CheckCircle2 className="w-5 h-5 text-emerald-500 mb-1" />
               <span className="text-2xl font-bold font-display">{s.completedTasks || 28}</span>
               <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">Completed</span>
             </div>
@@ -323,7 +323,7 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* 2. Weekly Progress Chart Card */}
-        <div className="lg:col-span-4 bg-white dark:bg-slate-800 rounded-[2.5rem] p-7 border border-slate-200/80 dark:border-slate-700 shadow-sm flex flex-col justify-between">
+        <div className="lg:col-span-4 bg-white dark:bg-[#18181b] rounded-[2.5rem] p-7 border border-slate-200/80 dark:border-zinc-800 shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex justify-between items-start mb-4">
               <div>
@@ -333,21 +333,21 @@ export const DashboardPage: React.FC = () => {
                     onClick={() => setShowCreated(prev => !prev)}
                     className={`text-xs font-bold flex items-center gap-1.5 transition-opacity ${showCreated ? 'opacity-100 text-slate-900 dark:text-white' : 'opacity-40 text-slate-400'}`}
                   >
-                    <span className="w-2.5 h-2.5 rounded-full bg-slate-900 dark:bg-white" /> Created
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#e50914]" /> Created
                     {showCreated ? <Eye className="w-3 h-3 text-slate-400" /> : <EyeOff className="w-3 h-3 text-slate-400" />}
                   </button>
                   <button 
                     onClick={() => setShowCompleted(prev => !prev)}
                     className={`text-xs font-bold flex items-center gap-1.5 transition-opacity ${showCompleted ? 'opacity-100 text-slate-900 dark:text-white' : 'opacity-40 text-slate-400'}`}
                   >
-                    <span className="w-2.5 h-2.5 rounded-full bg-slate-300" /> Completed
+                    <span className="w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-zinc-600" /> Completed
                     {showCompleted ? <Eye className="w-3 h-3 text-slate-400" /> : <EyeOff className="w-3 h-3 text-slate-400" />}
                   </button>
                 </div>
               </div>
               <button 
                 onClick={() => handleShare('Weekly Progress', `📈 My weekly progress: ${s.monthlyCompletionTrend?.[selectedDayIndex]?.completed || 0} tasks completed this week!`)}
-                className="p-2 bg-slate-50 dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 rounded-full text-slate-600 dark:text-slate-300 transition-colors"
+                className="p-2 bg-slate-50 dark:bg-zinc-800 hover:bg-red-50 dark:hover:bg-zinc-700 rounded-full text-slate-600 dark:text-slate-300 hover:text-[#e50914] transition-colors"
                 title="Share weekly progress"
               >
                 <Share2 className="w-4 h-4" />
@@ -359,12 +359,12 @@ export const DashboardPage: React.FC = () => {
                 <AreaChart data={s.monthlyCompletionTrend}>
                   <defs>
                     <linearGradient id="colorCreated" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#0f172a" stopOpacity={0.15}/>
-                      <stop offset="95%" stopColor="#0f172a" stopOpacity={0}/>
+                      <stop offset="5%" stopColor="#e50914" stopOpacity={0.25}/>
+                      <stop offset="95%" stopColor="#e50914" stopOpacity={0}/>
                     </linearGradient>
                   </defs>
                   {showCreated && (
-                    <Area type="monotone" dataKey="created" stroke="#0f172a" strokeWidth={2.5} fill="url(#colorCreated)" />
+                    <Area type="monotone" dataKey="created" stroke="#e50914" strokeWidth={2.5} fill="url(#colorCreated)" />
                   )}
                   {showCompleted && (
                     <Area type="monotone" dataKey="completed" stroke="#cbd5e1" strokeWidth={2} fill="none" />
@@ -374,7 +374,7 @@ export const DashboardPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex justify-between items-center px-2 text-xs font-bold border-t border-slate-100 dark:border-slate-700 pt-3 mt-2">
+          <div className="flex justify-between items-center px-2 text-xs font-bold border-t border-slate-100 dark:border-zinc-800 pt-3 mt-2">
             {WEEKDAYS.map((day, idx) => {
               const isSelected = selectedDayIndex === idx;
               return (
@@ -389,8 +389,8 @@ export const DashboardPage: React.FC = () => {
                   }}
                   className={`w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
                     isSelected 
-                      ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xs font-bold scale-110' 
-                      : 'text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700'
+                      ? 'bg-[#e50914] text-white shadow-sm shadow-[#e50914]/30 font-bold scale-110' 
+                      : 'text-slate-400 hover:text-[#e50914] dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-zinc-800'
                   }`}
                 >
                   {day}
@@ -401,21 +401,21 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* 3. Month Progress Card */}
-        <div className="lg:col-span-3 bg-white dark:bg-slate-800 rounded-[2.5rem] p-5 sm:p-6 border border-slate-200/80 dark:border-slate-700 shadow-sm flex flex-col justify-between">
+        <div className="lg:col-span-3 bg-white dark:bg-[#18181b] rounded-[2.5rem] p-5 sm:p-6 border border-slate-200/80 dark:border-zinc-800 shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex justify-between items-start">
               <div>
                 <h2 className="text-base font-display font-bold text-slate-900 dark:text-white">Month progress</h2>
-                <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">+20% compared to last month</p>
+                <p className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">+20% compared to last month</p>
               </div>
               <div className="flex items-center gap-1">
                 <button 
                   onClick={() => handleShare('Month Progress', `🎯 ${completionPct}% task completion rate this month on FlowOps!`)}
-                  className="p-1.5 text-slate-400 hover:text-slate-800 dark:hover:text-white rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+                  className="p-1.5 text-slate-400 hover:text-[#e50914] dark:hover:text-red-400 rounded-full hover:bg-red-50 dark:hover:bg-zinc-800 transition-colors"
                 >
                   <Share2 className="w-4 h-4" />
                 </button>
-                <TrendingUp className="w-4 h-4 text-slate-400" />
+                <TrendingUp className="w-4 h-4 text-[#e50914]" />
               </div>
             </div>
           </div>
@@ -423,19 +423,19 @@ export const DashboardPage: React.FC = () => {
           <div className="flex items-center justify-between my-4">
              <div className="space-y-2">
                 <div className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-slate-900 dark:bg-white" /> Tasks
+                  <span className="w-2 h-2 rounded-full bg-[#e50914]" /> Tasks
                 </div>
                 <div className="text-xs font-bold text-slate-600 dark:text-slate-400 flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-slate-400" /> Projects
                 </div>
                 <div className="text-xs font-bold text-slate-500 flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-slate-200 dark:bg-slate-600" /> Approvals
+                  <span className="w-2 h-2 rounded-full bg-slate-200 dark:bg-zinc-700" /> Approvals
                 </div>
              </div>
              <div className="relative w-20 h-20 sm:w-22 sm:h-22">
                 <ResponsiveContainer width="100%" height="100%">
                   <RadialBarChart innerRadius="70%" outerRadius="100%" data={radialData} startAngle={90} endAngle={-270}>
-                    <RadialBar background dataKey="value" cornerRadius={10} fill="#09090b" />
+                    <RadialBar background dataKey="value" cornerRadius={10} fill="#e50914" />
                   </RadialBarChart>
                 </ResponsiveContainer>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -447,13 +447,13 @@ export const DashboardPage: React.FC = () => {
           <div className="flex items-center gap-2 mt-2 pt-2">
             <button 
               onClick={() => handleShare('Month Progress', `🎯 ${completionPct}% task completion this month!`)}
-              className="w-9 h-9 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 flex items-center justify-center shrink-0 hover:bg-black dark:hover:bg-slate-100 transition-colors shadow-xs cursor-pointer"
+              className="w-9 h-9 rounded-full bg-[#e50914] text-white flex items-center justify-center shrink-0 hover:bg-[#c50711] transition-colors shadow-sm shadow-[#e50914]/25 cursor-pointer"
             >
               <Share2 className="w-3.5 h-3.5" />
             </button>
             <button 
               onClick={handleDownloadReport}
-              className="flex-1 h-9 px-4 rounded-full border border-slate-200/90 dark:border-slate-600 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-900 dark:text-white flex items-center justify-center gap-2 text-[11.5px] font-bold transition-all whitespace-nowrap cursor-pointer"
+              className="flex-1 h-9 px-4 rounded-full border border-red-200/80 dark:border-zinc-700 bg-red-50 dark:bg-zinc-800 hover:bg-red-100 dark:hover:bg-zinc-700 text-red-950 dark:text-red-200 flex items-center justify-center gap-2 text-[11.5px] font-bold transition-all whitespace-nowrap cursor-pointer"
             >
               <Download className="w-3.5 h-3.5 shrink-0" /> Report
             </button>
@@ -516,22 +516,22 @@ export const DashboardPage: React.FC = () => {
                     className="shrink-0 transition-colors"
                   >
                     {goal.completed ? (
-                      <CheckCircle2 className="w-5 h-5 text-slate-900 dark:text-white fill-slate-900 dark:fill-white" />
+                      <CheckCircle2 className="w-5 h-5 text-[#e50914] fill-[#e50914]" />
                     ) : (
-                      <Circle className="w-5 h-5 text-slate-300 dark:text-slate-600 group-hover:text-slate-500 dark:group-hover:text-slate-400" />
+                      <Circle className="w-5 h-5 text-slate-300 dark:text-zinc-600 group-hover:text-[#e50914]" />
                     )}
                   </button>
                   <span 
                     onClick={() => toggleGoal(goal.id)}
                     className={`text-sm font-semibold flex-1 cursor-pointer transition-colors ${
-                      goal.completed ? 'text-slate-400 dark:text-slate-500 line-through decoration-slate-400' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                      goal.completed ? 'text-slate-400 dark:text-slate-500 line-through decoration-slate-400' : 'text-slate-700 dark:text-slate-200 hover:text-[#e50914] dark:hover:text-red-400'
                     }`}
                   >
                     {goal.text}
                   </span>
                   <button
                     onClick={(e) => deleteGoal(goal.id, e)}
-                    className="opacity-0 group-hover:opacity-100 p-1 text-slate-300 hover:text-red-500 transition-all"
+                    className="opacity-0 group-hover:opacity-100 p-1 text-slate-300 hover:text-[#e50914] transition-all"
                     title="Delete goal"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -554,7 +554,7 @@ export const DashboardPage: React.FC = () => {
                     }}
                     onBlur={addGoal}
                     placeholder="Type goal and press Enter..."
-                    className="flex-1 text-sm font-semibold bg-transparent border-b border-slate-300 dark:border-slate-600 focus:border-slate-900 dark:focus:border-white focus:outline-none text-slate-700 dark:text-slate-300 placeholder-slate-400 pb-0.5 transition-colors"
+                    className="flex-1 text-sm font-semibold bg-transparent border-b border-red-300 dark:border-zinc-600 focus:border-[#e50914] dark:focus:border-red-400 focus:outline-none text-slate-700 dark:text-slate-300 placeholder-slate-400 pb-0.5 transition-colors"
                   />
                 </div>
               )}
@@ -565,29 +565,29 @@ export const DashboardPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="pt-6 mt-6 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between text-xs font-bold text-slate-400">
+          <div className="pt-6 mt-6 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between text-xs font-bold text-slate-400">
             <span>{goals.filter(g => g.completed).length} of {goals.length} completed</span>
-            <span className="text-slate-900 dark:text-white cursor-pointer hover:underline" onClick={() => navigate('/tasks')}>View all</span>
+            <span className="text-[#e50914] font-bold cursor-pointer hover:underline" onClick={() => navigate('/tasks')}>View all</span>
           </div>
         </div>
 
         {/* Tasks in process */}
-        <div className="lg:col-span-8 bg-white dark:bg-slate-800 rounded-[2.5rem] p-7 border border-slate-200/80 dark:border-slate-700 shadow-sm flex flex-col justify-between">
+        <div className="lg:col-span-8 bg-white dark:bg-[#18181b] rounded-[2.5rem] p-7 border border-slate-200/80 dark:border-zinc-800 shadow-sm flex flex-col justify-between">
            <div className="flex justify-between items-center mb-5">
              <h2 className="text-base font-display font-bold text-slate-900 dark:text-white">
                Tasks in process ({recentTasks.length})
              </h2>
-             <button onClick={() => navigate('/tasks')} className="text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1 transition-colors">
+             <button onClick={() => navigate('/tasks')} className="text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-[#e50914] dark:hover:text-red-400 flex items-center gap-1 transition-colors">
                Open archive <ChevronRight className="w-3.5 h-3.5" />
              </button>
            </div>
            
            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
              {recentTasks.map(task => (
-               <div key={task.id} className="bg-slate-50/80 dark:bg-slate-700/50 border border-slate-200/70 dark:border-slate-600 rounded-3xl p-5 hover:bg-white dark:hover:bg-slate-700 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between h-44" onClick={() => navigate('/tasks')}>
+               <div key={task.id} className="bg-slate-50/80 dark:bg-zinc-800/50 border border-slate-200/70 dark:border-zinc-700 rounded-3xl p-5 hover:bg-white dark:hover:bg-zinc-800 hover:border-red-200 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between h-44" onClick={() => navigate('/tasks')}>
                  <div className="flex justify-between items-start">
-                   <div className="w-9 h-9 rounded-2xl bg-white dark:bg-slate-600 border border-slate-200/60 dark:border-slate-500 flex items-center justify-center shadow-2xs">
-                     <FileText className="w-4 h-4 text-slate-900 dark:text-white" />
+                   <div className="w-9 h-9 rounded-2xl bg-red-50 dark:bg-zinc-800 border border-red-100 dark:border-zinc-700 flex items-center justify-center shadow-2xs">
+                     <FileText className="w-4 h-4 text-[#e50914]" />
                    </div>
                    <button className="text-slate-400 hover:text-slate-700 dark:hover:text-white"><MoreVertical className="w-4 h-4" /></button>
                  </div>
@@ -595,9 +595,9 @@ export const DashboardPage: React.FC = () => {
                    <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-snug line-clamp-2">{task.title}</h3>
                    {task.projectName && <p className="text-[11px] font-medium text-slate-400 mt-1">• {task.projectName}</p>}
                  </div>
-                 <div className="flex justify-between items-center pt-2 border-t border-slate-200/40 dark:border-slate-600">
+                 <div className="flex justify-between items-center pt-2 border-t border-slate-200/40 dark:border-zinc-700">
                    <span className="text-[11px] font-bold text-slate-400">{task.dueDate || 'Today'}</span>
-                   <div className="w-7 h-7 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 flex items-center justify-center">
+                   <div className="w-7 h-7 rounded-full bg-[#e50914] text-white flex items-center justify-center shadow-sm shadow-[#e50914]/25">
                      <Bell className="w-3.5 h-3.5" />
                    </div>
                  </div>
@@ -606,12 +606,12 @@ export const DashboardPage: React.FC = () => {
 
              <div 
                onClick={() => navigate('/tasks')} 
-               className="border-2 border-dashed border-slate-200/80 dark:border-slate-600 hover:border-slate-400 bg-slate-50/40 dark:bg-slate-700/20 hover:bg-slate-50 dark:hover:bg-slate-700/40 cursor-pointer rounded-3xl p-5 flex flex-col items-center justify-center h-44 transition-all group"
+               className="border-2 border-dashed border-slate-200/80 dark:border-zinc-700 hover:border-[#e50914] bg-slate-50/40 dark:bg-zinc-800/20 hover:bg-red-50/30 dark:hover:bg-zinc-800/40 cursor-pointer rounded-3xl p-5 flex flex-col items-center justify-center h-44 transition-all group"
              >
-                <div className="w-10 h-10 rounded-full bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 flex items-center justify-center text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white group-hover:border-slate-400 mb-2 transition-colors">
+                <div className="w-10 h-10 rounded-full bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 flex items-center justify-center text-slate-400 group-hover:text-[#e50914] group-hover:border-[#e50914] mb-2 transition-colors">
                   <Plus className="w-5 h-5" />
                 </div>
-                <span className="text-xs font-bold text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">Add task</span>
+                <span className="text-xs font-bold text-slate-600 dark:text-slate-400 group-hover:text-[#e50914] dark:group-hover:text-red-400 transition-colors">Add task</span>
              </div>
            </div>
         </div>

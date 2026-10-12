@@ -20,11 +20,11 @@ export const Button: React.FC<ButtonProps> = ({
   const baseStyles = 'inline-flex items-center justify-center font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
 
   const variants = {
-    primary: 'bg-black hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 dark:text-slate-900 text-white focus:ring-black/50 dark:focus:ring-white/50 rounded-full shadow-sm',
-    secondary: 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 focus:ring-slate-300 dark:focus:ring-slate-600 rounded-full',
-    outline: 'border-2 border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 focus:ring-slate-300 dark:focus:ring-slate-600 rounded-full',
-    danger: 'bg-red-600 hover:bg-red-700 text-white focus:ring-red-500 rounded-full shadow-sm',
-    ghost: 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 focus:ring-slate-300 dark:focus:ring-slate-600 rounded-full',
+    primary: 'bg-[#e50914] hover:bg-[#c50711] text-white focus:ring-[#e50914]/40 shadow-sm shadow-[#e50914]/25 rounded-full',
+    secondary: 'bg-red-50 hover:bg-red-100 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-red-950 dark:text-red-200 border border-red-200/60 dark:border-zinc-700 focus:ring-red-300 rounded-full',
+    outline: 'border-2 border-red-200/80 dark:border-zinc-700 text-slate-800 dark:text-slate-200 hover:border-[#e50914] hover:text-[#e50914] focus:ring-red-200 rounded-full',
+    danger: 'bg-red-700 hover:bg-red-800 text-white focus:ring-red-600 rounded-full shadow-sm',
+    ghost: 'text-slate-600 dark:text-slate-300 hover:bg-red-50 dark:hover:bg-zinc-800 hover:text-[#e50914] focus:ring-red-200 rounded-full',
   };
 
   const sizes = {
