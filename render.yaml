@@ -35,7 +35,7 @@ services:
       - key: VITE_SUPABASE_ANON_KEY
         sync: false
       - key: VITE_API_URL
-        value: https://flowops-backend.onrender.com/api
+        value: https://flowops-backend-a0bl.onrender.com/api
     headers:
       - path: /*
         name: Cache-Control
