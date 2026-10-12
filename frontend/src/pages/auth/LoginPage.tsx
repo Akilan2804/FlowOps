@@ -82,19 +82,13 @@ export const LoginPage: React.FC = () => {
       <div className="relative z-10 w-full max-w-[390px] sm:max-w-[415px] mx-4 my-6">
         <div className="bg-gradient-to-b from-white/90 via-white/85 to-white/95 backdrop-blur-2xl rounded-[34px] p-7 sm:p-9 shadow-[0_20px_50px_rgba(14,116,144,0.12),0_8px_25px_rgba(0,0,0,0.06),0_0_0_1px_rgba(255,255,255,0.85)] border border-white/80">
           
-          {/* Top Arrow-to-Right Badge */}
-          <div className="w-13 h-13 sm:w-14 sm:h-14 mx-auto mb-4 rounded-2xl bg-white shadow-[0_4px_16px_rgba(0,0,0,0.05)] border border-slate-100 flex items-center justify-center text-slate-800 transition-transform hover:scale-105">
-            <svg 
-              className="w-5 h-5 text-slate-800 stroke-[2.4]" 
-              viewBox="0 0 24 24" 
-              fill="none" 
-              stroke="currentColor" 
-              strokeLinecap="round" 
-              strokeLinejoin="round"
-            >
-              <path d="M14 5l7 7m0 0l-7 7m7-7H9" />
-              <path d="M19 4v16" />
-            </svg>
+          {/* Top Logo Badge above Sign in with email */}
+          <div className="w-16 h-16 mx-auto mb-4 rounded-[22px] bg-white shadow-[0_8px_25px_rgba(14,165,233,0.14),0_2px_6px_rgba(0,0,0,0.04)] border border-slate-100/80 flex items-center justify-center p-2 transition-all duration-300 hover:scale-105 hover:shadow-[0_12px_32px_rgba(14,165,233,0.22)]">
+            <img 
+              src="/logo.png" 
+              alt="FlowOps Logo" 
+              className="w-full h-full object-contain filter drop-shadow-[0_2px_6px_rgba(0,0,0,0.15)]"
+            />
           </div>
 
           {/* Heading and Subtitle - "For free" removed as requested */}
