@@ -9,10 +9,12 @@ import { Input } from '../../components/ui/Input';
 import { Badge } from '../../components/ui/Badge';
 import { Spinner } from '../../components/ui/Spinner';
 import { ActivityTimeline } from '../../components/activity/ActivityTimeline';
-import { UserCircle, Mail, Phone, Briefcase, Save, Camera } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { UserCircle, Mail, Phone, Briefcase, Save, Camera, LogOut } from 'lucide-react';
 
 export const ProfilePage: React.FC = () => {
-  const { user, refreshUser } = useAuth();
+  const { user, refreshUser, signOut } = useAuth();
+  const navigate = useNavigate();
   const [profile, setProfile] = useState<User | null>(null);
   const [activities, setActivities] = useState<ActivityLog[]>([]);
   const [fullName, setFullName] = useState('');
@@ -218,7 +220,19 @@ export const ProfilePage: React.FC = () => {
                 />
               </div>
 
-              <div className="flex justify-end pt-4">
+              <div className="flex justify-between items-center pt-4">
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={async () => {
+                    await signOut();
+                    navigate('/login');
+                  }}
+                  icon={<LogOut className="w-4 h-4 text-[#e50914]" />}
+                  className="border-red-200 text-[#e50914] hover:bg-red-50 dark:border-zinc-700 dark:hover:bg-red-950/20"
+                >
+                  Log Out
+                </Button>
                 <Button type="submit" isLoading={saving} icon={<Save className="w-4 h-4" />}>
                   Save Profile
                 </Button>

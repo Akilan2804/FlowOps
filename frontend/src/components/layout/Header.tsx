@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, Search, Plus, X, Briefcase, CheckSquare, Users, LayoutDashboard } from 'lucide-react';
+import { Menu, Search, Plus, X, Briefcase, CheckSquare, Users, LayoutDashboard, LogOut } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { NotificationCenter } from '../notifications/NotificationCenter';
 import { useNavigate } from 'react-router-dom';
@@ -9,7 +9,7 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -74,7 +74,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
           </div>
 
           <div 
-            className="w-10 h-10 rounded-full bg-slate-200 overflow-hidden ml-1 border-2 border-white shadow-sm cursor-pointer" 
+            className="w-10 h-10 rounded-full bg-slate-200 overflow-hidden ml-1 border-2 border-white dark:border-zinc-700 shadow-sm cursor-pointer" 
             onClick={() => navigate('/profile')}
             title="User profile"
           >
@@ -86,6 +86,21 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
               </div>
             )}
           </div>
+
+          <button
+            onClick={async () => {
+              try {
+                await signOut();
+                navigate('/login');
+              } catch (e) {
+                console.error(e);
+              }
+            }}
+            className="w-10 h-10 bg-white dark:bg-zinc-800 hover:bg-red-50 dark:hover:bg-red-950/30 text-slate-500 hover:text-[#e50914] rounded-full shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:shadow-[0_4px_15px_rgba(229,9,20,0.15)] flex items-center justify-center transition-all cursor-pointer border border-slate-200/50 dark:border-zinc-700 ml-1"
+            title="Log Out"
+          >
+            <LogOut className="w-4 h-4" />
+          </button>
         </div>
       </header>
 

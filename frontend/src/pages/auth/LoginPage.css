@@ -12,34 +12,17 @@
   overflow: hidden;
 }
 
-/* Subtle background ambient light */
-.auth-page-wrapper::before {
-  content: '';
-  position: absolute;
-  width: 600px;
-  height: 600px;
-  background: radial-gradient(circle, rgba(229, 9, 20, 0.12) 0%, transparent 70%);
-  top: -150px;
-  left: -150px;
-  pointer-events: none;
-}
-
+/* Background & Clean styling matching reference */
+.auth-page-wrapper::before,
 .auth-page-wrapper::after {
-  content: '';
-  position: absolute;
-  width: 500px;
-  height: 500px;
-  background: radial-gradient(circle, rgba(229, 9, 20, 0.08) 0%, transparent 70%);
-  bottom: -100px;
-  right: -100px;
-  pointer-events: none;
+  display: none;
 }
 
 /* Container */
 .auth-container {
   background-color: #fff;
   border-radius: 30px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 40px rgba(229, 9, 20, 0.15);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
   position: relative;
   overflow: hidden;
   width: 820px;

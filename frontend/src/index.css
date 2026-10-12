@@ -6,14 +6,12 @@
 
 @layer base {
   body {
-    @apply bg-[#f4f5f8] text-slate-900 antialiased font-sans selection:bg-black selection:text-white;
-    background-image: radial-gradient(circle at top center, rgba(0, 0, 0, 0.02) 0%, transparent 50%);
-    background-attachment: fixed;
+    @apply bg-[#1b1b1b] text-slate-100 antialiased font-sans selection:bg-[#e50914] selection:text-white;
     transition: background-color 0.3s ease, color 0.3s ease;
   }
 
   .dark body {
-    @apply bg-slate-950 text-slate-100;
+    @apply bg-[#1b1b1b] text-slate-100;
     background-image: none;
   }
   
