@@ -1,0 +1,14 @@
+{
+  "name": "flowops-automation-tests",
+  "version": "1.0.0",
+  "description": "FlowOps Automated E2E and API Test Suite",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:report": "playwright show-report",
+    "test:api": "node api-automation-test.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1"
+  }
+}
