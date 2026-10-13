@@ -4,6 +4,7 @@ import com.flowops.dto.CreateUserRequest;
 import com.flowops.dto.UpdateUserRequest;
 import com.flowops.dto.UserDto;
 import com.flowops.entity.User;
+import com.flowops.exception.ResourceNotFoundException;
 import com.flowops.repository.UserRepository;
 import com.flowops.security.UserPrincipal;
 import com.flowops.service.UserService;
@@ -64,7 +65,7 @@ public class UserController {
             @Valid @RequestBody CreateUserRequest request,
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
         User currentUser = userRepository.findById(userPrincipal.getId())
-                .orElseThrow(() -> new com.flowops.exception.ResourceNotFoundException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         UserDto user = userService.createUser(request, userPrincipal.getOrgId(), currentUser);
         return ResponseEntity.ok(user);
     }
@@ -76,7 +77,7 @@ public class UserController {
             @RequestBody UpdateUserRequest request,
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
         User currentUser = userRepository.findById(userPrincipal.getId())
-                .orElseThrow(() -> new com.flowops.exception.ResourceNotFoundException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         UserDto user = userService.updateUser(id, request, userPrincipal.getOrgId(), currentUser);
         return ResponseEntity.ok(user);
     }

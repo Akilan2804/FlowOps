@@ -4,6 +4,7 @@ import com.flowops.dto.CreateLeaveRequest;
 import com.flowops.dto.LeaveRequestDto;
 import com.flowops.dto.ReviewLeaveRequest;
 import com.flowops.entity.User;
+import com.flowops.exception.ResourceNotFoundException;
 import com.flowops.repository.UserRepository;
 import com.flowops.security.UserPrincipal;
 import com.flowops.service.LeaveRequestService;
@@ -38,7 +39,7 @@ public class LeaveRequestController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
         User currentUser = userRepository.findById(userPrincipal.getId())
-                .orElseThrow(() -> new com.flowops.exception.ResourceNotFoundException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         Page<LeaveRequestDto> pageResult = leaveRequestService.getLeaveRequests(userPrincipal.getOrgId(), currentUser, page, size);
         return ResponseEntity.ok(pageResult);
     }
@@ -48,7 +49,7 @@ public class LeaveRequestController {
             @Valid @RequestBody CreateLeaveRequest request,
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
         User currentUser = userRepository.findById(userPrincipal.getId())
-                .orElseThrow(() -> new com.flowops.exception.ResourceNotFoundException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         LeaveRequestDto leaveReq = leaveRequestService.submitLeaveRequest(request, userPrincipal.getOrgId(), currentUser);
         return ResponseEntity.ok(leaveReq);
     }
@@ -60,7 +61,7 @@ public class LeaveRequestController {
             @Valid @RequestBody ReviewLeaveRequest review,
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
         User currentUser = userRepository.findById(userPrincipal.getId())
-                .orElseThrow(() -> new com.flowops.exception.ResourceNotFoundException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         LeaveRequestDto req = leaveRequestService.reviewLeaveRequest(id, review, userPrincipal.getOrgId(), currentUser);
         return ResponseEntity.ok(req);
     }

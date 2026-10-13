@@ -3,6 +3,7 @@ package com.flowops.controller;
 import com.flowops.dto.CreateDepartmentRequest;
 import com.flowops.dto.DepartmentDto;
 import com.flowops.entity.User;
+import com.flowops.exception.ResourceNotFoundException;
 import com.flowops.repository.UserRepository;
 import com.flowops.security.UserPrincipal;
 import com.flowops.service.DepartmentService;
@@ -51,7 +52,7 @@ public class DepartmentController {
             @Valid @RequestBody CreateDepartmentRequest request,
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
         User currentUser = userRepository.findById(userPrincipal.getId())
-                .orElseThrow(() -> new com.flowops.exception.ResourceNotFoundException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         DepartmentDto dept = departmentService.createDepartment(request, userPrincipal.getOrgId(), currentUser);
         return ResponseEntity.ok(dept);
     }
@@ -63,7 +64,7 @@ public class DepartmentController {
             @Valid @RequestBody CreateDepartmentRequest request,
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
         User currentUser = userRepository.findById(userPrincipal.getId())
-                .orElseThrow(() -> new com.flowops.exception.ResourceNotFoundException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         DepartmentDto dept = departmentService.updateDepartment(id, request, userPrincipal.getOrgId(), currentUser);
         return ResponseEntity.ok(dept);
     }

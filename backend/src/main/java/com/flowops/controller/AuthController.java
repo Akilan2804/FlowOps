@@ -1,7 +1,12 @@
 package com.flowops.controller;
 
 import com.flowops.dto.AuthSyncRequest;
+import com.flowops.dto.LoginRequest;
 import com.flowops.dto.UserDto;
+import com.flowops.entity.User;
+import com.flowops.exception.ResourceNotFoundException;
+import com.flowops.repository.UserRepository;
+import com.flowops.security.JwtTokenProvider;
 import com.flowops.security.UserPrincipal;
 import com.flowops.service.AuthService;
 import lombok.RequiredArgsConstructor;
@@ -13,11 +18,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.flowops.dto.LoginRequest;
-import com.flowops.security.JwtTokenProvider;
-import com.flowops.repository.UserRepository;
-import com.flowops.entity.User;
 import java.util.Map;
+
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
@@ -34,11 +36,10 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<Map<String, String>> login(@RequestBody LoginRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new com.flowops.exception.ResourceNotFoundException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         
-        // In a real implementation with passwords, you would verify the password here
         String token = tokenProvider.generateToken(user.getId(), user.getEmail());
         
         return ResponseEntity.ok(Map.of("token", token));

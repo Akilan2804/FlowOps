@@ -29,7 +29,7 @@ public class SupportController {
     private final NotificationService notificationService;
 
     @PostMapping("/ticket")
-    public ResponseEntity<?> submitTicket(
+    public ResponseEntity<Map<String, String>> submitTicket(
             @RequestBody SupportRequestDto request,
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
 

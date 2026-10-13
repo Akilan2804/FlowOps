@@ -7,6 +7,7 @@ import com.flowops.dto.TaskDto;
 import com.flowops.dto.UpdateTaskRequest;
 import com.flowops.entity.Task;
 import com.flowops.entity.User;
+import com.flowops.exception.ResourceNotFoundException;
 import com.flowops.repository.UserRepository;
 import com.flowops.security.UserPrincipal;
 import com.flowops.service.TaskService;
@@ -48,7 +49,7 @@ public class TaskController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
         User currentUser = userRepository.findById(userPrincipal.getId())
-                .orElseThrow(() -> new com.flowops.exception.ResourceNotFoundException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         Page<TaskDto> tasks = taskService.getTasks(userPrincipal.getOrgId(), currentUser, search, projectId, status, page, size);
         return ResponseEntity.ok(tasks);
     }
@@ -73,7 +74,7 @@ public class TaskController {
             @Valid @RequestBody CreateTaskRequest request,
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
         User currentUser = userRepository.findById(userPrincipal.getId())
-                .orElseThrow(() -> new com.flowops.exception.ResourceNotFoundException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         TaskDto task = taskService.createTask(request, userPrincipal.getOrgId(), currentUser);
         return ResponseEntity.ok(task);
     }
@@ -85,7 +86,7 @@ public class TaskController {
             @RequestBody UpdateTaskRequest request,
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
         User currentUser = userRepository.findById(userPrincipal.getId())
-                .orElseThrow(() -> new com.flowops.exception.ResourceNotFoundException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         TaskDto task = taskService.updateTask(id, request, userPrincipal.getOrgId(), currentUser);
         return ResponseEntity.ok(task);
     }
@@ -96,7 +97,7 @@ public class TaskController {
             @RequestBody Map<String, String> statusBody,
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
         User currentUser = userRepository.findById(userPrincipal.getId())
-                .orElseThrow(() -> new com.flowops.exception.ResourceNotFoundException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         Task.TaskStatus status = Task.TaskStatus.valueOf(statusBody.get("status"));
         TaskDto task = taskService.updateTaskStatus(id, status, userPrincipal.getOrgId(), currentUser);
         return ResponseEntity.ok(task);
@@ -108,7 +109,7 @@ public class TaskController {
             @PathVariable UUID id,
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
         User currentUser = userRepository.findById(userPrincipal.getId())
-                .orElseThrow(() -> new com.flowops.exception.ResourceNotFoundException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         taskService.deleteTask(id, userPrincipal.getOrgId(), currentUser);
         return ResponseEntity.noContent().build();
     }
@@ -126,7 +127,7 @@ public class TaskController {
             @Valid @RequestBody CreateCommentRequest request,
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
         User currentUser = userRepository.findById(userPrincipal.getId())
-                .orElseThrow(() -> new com.flowops.exception.ResourceNotFoundException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         CommentDto comment = taskService.addComment(id, request, currentUser);
         return ResponseEntity.ok(comment);
     }
