@@ -1,8 +1,47 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { User as SupabaseUser, Session } from '@supabase/supabase-js';
 import { supabase } from '../services/supabaseClient';
 import { api } from '../services/api';
 import { User, UserRole } from '../types';
+
+const CACHE_KEY = 'flowops_user_cache';
+
+const getCachedUser = (): User | null => {
+  try {
+    const data = localStorage.getItem(CACHE_KEY);
+    return data ? JSON.parse(data) : null;
+  } catch {
+    return null;
+  }
+};
+
+const setCachedUser = (u: User | null) => {
+  try {
+    if (u) {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(u));
+    } else {
+      localStorage.removeItem(CACHE_KEY);
+    }
+  } catch {
+    // localStorage may be unavailable in private browsing mode
+  }
+};
+
+const createOptimisticUser = (spUser: SupabaseUser, cached?: User | null): User => {
+  if (cached && (cached.id === spUser.id || cached.email === spUser.email)) {
+    return cached;
+  }
+  return {
+    id: spUser.id,
+    orgId: 'default-org-id',
+    email: spUser.email || 'user@flowops.io',
+    fullName: spUser.user_metadata?.full_name || spUser.email?.split('@')[0] || 'User',
+    avatarUrl: spUser.user_metadata?.avatar_url,
+    role: (spUser.user_metadata?.role as UserRole) || 'ADMIN',
+    status: 'ACTIVE',
+    createdAt: new Date().toISOString(),
+  };
+};
 
 interface AuthContextType {
   user: User | null;
@@ -26,8 +65,49 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [session, setSession] = useState<Session | null>(null);
   const [supabaseUser, setSupabaseUser] = useState<SupabaseUser | null>(null);
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [user, setUser] = useState<User | null>(getCachedUser);
+  const [loading, setLoading] = useState<boolean>(!getCachedUser());
+  const syncingIdRef = useRef<string | null>(null);
+
+  const syncUserWithBackend = async (spUser: SupabaseUser, isBackground = false) => {
+    // Only show full loading spinner if we have no cached or optimistic user
+    if (!isBackground && !user && !getCachedUser()) {
+      setLoading(true);
+    }
+
+    // Deduplicate concurrent sync calls for the same user
+    if (syncingIdRef.current === spUser.id) {
+      return;
+    }
+    syncingIdRef.current = spUser.id;
+
+    try {
+      // Sync with backend (creates user if new and returns UserDto with full profile)
+      const syncRes = await api.post<User>('/auth/sync', {
+        id: spUser.id,
+        email: spUser.email,
+        fullName: spUser.user_metadata?.full_name || spUser.email?.split('@')[0],
+        avatarUrl: spUser.user_metadata?.avatar_url,
+        role: spUser.user_metadata?.role,
+      });
+
+      if (syncRes.data) {
+        setUser(syncRes.data);
+        setCachedUser(syncRes.data);
+      }
+    } catch (err) {
+      console.warn('Backend sync note (using cached/optimistic profile):', err);
+      // Graceful fallback to optimistic user so the app remains fully functional
+      setUser((prev) => {
+        const fallback = prev || createOptimisticUser(spUser, getCachedUser());
+        setCachedUser(fallback);
+        return fallback;
+      });
+    } finally {
+      syncingIdRef.current = null;
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     // Get initial session
@@ -35,20 +115,41 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setSession(session);
       setSupabaseUser(session?.user ?? null);
       if (session?.user) {
-        syncUserWithBackend(session.user);
+        const cached = getCachedUser();
+        if (cached) {
+          setUser(cached);
+          setLoading(false);
+          // Sync backend in background
+          syncUserWithBackend(session.user, true);
+        } else {
+          const optUser = createOptimisticUser(session.user);
+          setUser(optUser);
+          setCachedUser(optUser);
+          setLoading(false);
+          syncUserWithBackend(session.user, true);
+        }
       } else {
+        setUser(null);
+        setCachedUser(null);
         setLoading(false);
       }
     });
 
     // Listen for auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      setSession(session);
-      setSupabaseUser(session?.user ?? null);
-      if (session?.user) {
-        await syncUserWithBackend(session.user);
-      } else {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, newSession) => {
+      setSession(newSession);
+      setSupabaseUser(newSession?.user ?? null);
+      if (newSession?.user) {
+        const cached = getCachedUser();
+        const optUser = createOptimisticUser(newSession.user, cached);
+        setUser(optUser);
+        setCachedUser(optUser);
+        setLoading(false);
+        // Non-blocking sync in background
+        syncUserWithBackend(newSession.user, true);
+      } else if (event === 'SIGNED_OUT') {
         setUser(null);
+        setCachedUser(null);
         setLoading(false);
       }
     });
@@ -56,41 +157,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => subscription.unsubscribe();
   }, []);
 
-  const syncUserWithBackend = async (spUser: SupabaseUser) => {
-    try {
-      setLoading(true);
-      // Sync with backend (creates user if new)
-      await api.post<User>('/auth/sync', {
-        id: spUser.id,
-        email: spUser.email,
-        fullName: spUser.user_metadata?.full_name || spUser.email?.split('@')[0],
-        avatarUrl: spUser.user_metadata?.avatar_url,
-        role: spUser.user_metadata?.role,
-      });
-      // Always fetch the latest profile from backend DB (preserves edited name/photo)
-      const profileRes = await api.get<User>('/profile');
-      setUser(profileRes.data);
-    } catch (err) {
-      console.error('Failed to sync user with backend:', err);
-      setUser({
-        id: spUser.id,
-        orgId: 'default-org-id',
-        email: spUser.email || 'demo@flowops.io',
-        fullName: spUser.user_metadata?.full_name || 'Demo User',
-        avatarUrl: spUser.user_metadata?.avatar_url,
-        role: (spUser.user_metadata?.role as UserRole) || 'ADMIN',
-        status: 'ACTIVE',
-        createdAt: new Date().toISOString(),
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const refreshUser = async () => {
     try {
       const profileRes = await api.get<User>('/profile');
-      setUser(profileRes.data);
+      if (profileRes.data) {
+        setUser(profileRes.data);
+        setCachedUser(profileRes.data);
+      }
     } catch (err) {
       console.error('Failed to refresh user:', err);
     }
@@ -127,11 +200,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const signInWithPassword = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
     if (error) throw error;
+
+    if (data?.session && data?.user) {
+      setSession(data.session);
+      setSupabaseUser(data.user);
+      const cached = getCachedUser();
+      const optUser = createOptimisticUser(data.user, cached);
+      setUser(optUser);
+      setCachedUser(optUser);
+      setLoading(false);
+      // Run backend sync non-blocking in background
+      syncUserWithBackend(data.user, true);
+    }
   };
 
   const signUpWithPassword = async (email: string, password: string, options?: { fullName?: string; role?: UserRole }) => {
@@ -149,7 +234,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     // If session is returned immediately, sync right away
     if (data?.session && data?.user) {
-      await syncUserWithBackend(data.user);
+      setSession(data.session);
+      setSupabaseUser(data.user);
+      const optUser = createOptimisticUser(data.user);
+      setUser(optUser);
+      setCachedUser(optUser);
+      setLoading(false);
+      syncUserWithBackend(data.user, true);
     } else {
       // Auto-sign in with credentials
       try {
@@ -161,9 +252,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    setCachedUser(null);
     setUser(null);
     setSession(null);
+    setSupabaseUser(null);
+    await supabase.auth.signOut();
   };
 
   const isAdmin = user?.role === 'ADMIN';

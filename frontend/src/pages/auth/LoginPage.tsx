@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, X, Mail, CheckCircle } from 'lucide-react';
+import { supabase } from '../../services/supabaseClient';
 import { UserRole } from '../../types';
 import './LoginPage.css';
 
@@ -26,8 +27,51 @@ export const LoginPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  const { signInWithGoogle, signInWithGithub, signInWithPassword, signUpWithPassword } = useAuth();
+  // Forgot Password State
+  const [isForgotPasswordOpen, setIsForgotPasswordOpen] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetLoading, setResetLoading] = useState(false);
+  const [resetError, setResetError] = useState<string | null>(null);
+  const [resetSuccess, setResetSuccess] = useState(false);
+
+  const { signInWithGoogle, signInWithGithub, signInWithPassword, signUpWithPassword, session, user } = useAuth();
   const navigate = useNavigate();
+
+  // If already logged in, redirect directly to dashboard
+  useEffect(() => {
+    if (session || user) {
+      navigate('/', { replace: true });
+    }
+  }, [session, user, navigate]);
+
+  // Preload Dashboard chunk in background while on login page for instant transition
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      import('../dashboard/DashboardPage');
+    }, 300);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setResetError(null);
+    if (!resetEmail.trim()) {
+      setResetError('Please enter your email address');
+      return;
+    }
+    try {
+      setResetLoading(true);
+      const { error } = await supabase.auth.resetPasswordForEmail(resetEmail.trim(), {
+        redirectTo: window.location.origin + '/reset-password',
+      });
+      if (error) throw error;
+      setResetSuccess(true);
+    } catch (err: any) {
+      setResetError(err.message || 'Failed to send password reset link');
+    } finally {
+      setResetLoading(false);
+    }
+  };
 
   // Social Auth Handlers
   const handleGoogleSignIn = async () => {
@@ -69,10 +113,10 @@ export const LoginPage: React.FC = () => {
     try {
       setLoading(true);
       await signInWithPassword(email, password);
-      navigate('/');
+      // Immediate navigate with zero delay
+      navigate('/', { replace: true });
     } catch (err: any) {
       setError(err.message || 'Failed to sign in. Please verify your email and password.');
-    } finally {
       setLoading(false);
     }
   };
@@ -396,6 +440,21 @@ export const LoginPage: React.FC = () => {
               </button>
             </div>
 
+            <div className="w-full flex justify-end mt-1 mb-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setResetEmail(signInEmail || '');
+                  setResetError(null);
+                  setResetSuccess(false);
+                  setIsForgotPasswordOpen(true);
+                }}
+                className="text-[12px] font-medium text-slate-500 hover:text-[#e50914] transition-colors"
+              >
+                Forgot your password?
+              </button>
+            </div>
+
             <button type="submit" disabled={loading} className="auth-btn-primary">
               {loading ? 'Signing In...' : 'Sign In'}
             </button>
@@ -450,6 +509,87 @@ export const LoginPage: React.FC = () => {
 
           </div>
         </div>
+
+        {/* ===================== FORGOT PASSWORD MODAL ===================== */}
+        {isForgotPasswordOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+            <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl relative border border-slate-100">
+              <button
+                type="button"
+                onClick={() => setIsForgotPasswordOpen(false)}
+                className="absolute top-5 right-5 text-slate-400 hover:text-slate-700 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 rounded-2xl bg-red-50 text-[#e50914] flex items-center justify-center">
+                  <Mail className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900">Reset Password</h3>
+                  <p className="text-xs text-slate-500">We'll email you a secure recovery link</p>
+                </div>
+              </div>
+
+              {resetError && (
+                <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-600 font-medium">
+                  {resetError}
+                </div>
+              )}
+
+              {resetSuccess ? (
+                <div className="py-4 text-center space-y-3">
+                  <CheckCircle className="w-12 h-12 text-emerald-500 mx-auto" />
+                  <h4 className="text-sm font-bold text-slate-900">Reset Link Dispatched!</h4>
+                  <p className="text-xs text-slate-500">
+                    If an account exists for <span className="font-semibold text-slate-800">{resetEmail}</span>, you will receive an email with instructions shortly.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setIsForgotPasswordOpen(false)}
+                    className="auth-btn-primary w-full mt-4"
+                  >
+                    Back to Sign In
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleForgotPassword} className="space-y-4 mt-2">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                      Your Work Email
+                    </label>
+                    <input
+                      type="email"
+                      placeholder="name@company.com"
+                      value={resetEmail}
+                      onChange={(e) => setResetEmail(e.target.value)}
+                      required
+                      className="auth-input"
+                    />
+                  </div>
+
+                  <div className="flex gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setIsForgotPasswordOpen(false)}
+                      className="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={resetLoading}
+                      className="auth-btn-primary flex-1 py-2.5 mt-0"
+                    >
+                      {resetLoading ? 'Sending...' : 'Send Reset Link'}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+          </div>
+        )}
 
       </div>
     </div>

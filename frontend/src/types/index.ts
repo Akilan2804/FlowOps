@@ -151,3 +151,25 @@ export interface UserSettings {
   notificationDeadlineReminders: boolean;
   notificationApprovalUpdates: boolean;
 }
+
+export interface TimeEntry {
+  id: string;
+  userId: string;
+  userName?: string;
+  taskId?: string;
+  taskTitle?: string;
+  projectId?: string;
+  projectName?: string;
+  description: string;
+  date: string;
+  hoursLogged: number;
+  createdAt: string;
+}
+
+export interface TimesheetStats {
+  totalHoursThisWeek: number;
+  totalHoursThisMonth: number;
+  avgHoursPerDay: number;
+  topProject: string;
+  dailyBreakdown: Array<{ day: string; hours: number }>;
+}

@@ -249,10 +249,10 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       {/* Main Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6">
         
         {/* 1. Overall Information */}
-        <div className="lg:col-span-5 bg-[#1b1b1b] rounded-[2.5rem] p-7 text-white shadow-xl border border-zinc-850 flex flex-col justify-between relative overflow-hidden">
+        <div className="lg:col-span-5 bg-[#1b1b1b] rounded-[2rem] md:rounded-[2.5rem] p-5 sm:p-7 text-white shadow-xl border border-zinc-850 flex flex-col justify-between relative overflow-hidden">
           <div>
             <div className="flex justify-between items-center mb-8 relative">
               <h2 className="text-lg font-display font-bold text-white tracking-wide">Overall Information</h2>
@@ -291,13 +291,13 @@ export const DashboardPage: React.FC = () => {
               </div>
             </div>
             
-            <div className="grid grid-cols-2 gap-6 mb-8 items-start">
+            <div className="grid grid-cols-2 gap-4 sm:gap-6 mb-6 sm:mb-8 items-start">
               <div>
-                <span className="text-5xl font-display font-extrabold text-white tracking-tight leading-none block">{s.totalTasks || 43}</span>
+                <span className="text-4xl sm:text-5xl font-display font-extrabold text-white tracking-tight leading-none block">{s.totalTasks || 43}</span>
                 <p className="text-xs text-slate-400 font-semibold leading-tight mt-2">Tasks done for all time</p>
               </div>
               <div>
-                <span className="text-5xl font-display font-extrabold text-white tracking-tight leading-none block">{s.activeProjects || 2}</span>
+                <span className="text-4xl sm:text-5xl font-display font-extrabold text-white tracking-tight leading-none block">{s.activeProjects || 2}</span>
                 <p className="text-xs text-slate-400 font-semibold leading-tight mt-2">projects are active</p>
               </div>
             </div>
@@ -323,7 +323,7 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* 2. Weekly Progress Chart Card */}
-        <div className="lg:col-span-4 bg-white dark:bg-[#18181b] rounded-[2.5rem] p-7 border border-slate-200/80 dark:border-zinc-800 shadow-sm flex flex-col justify-between">
+        <div className="lg:col-span-4 bg-white dark:bg-[#18181b] rounded-[2rem] md:rounded-[2.5rem] p-5 sm:p-7 border border-slate-200/80 dark:border-zinc-800 shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex justify-between items-start mb-4">
               <div>
@@ -463,7 +463,7 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       {/* Bottom Grid: Month Goals + Tasks in Process */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6">
         
         {/* Month Goals Card - Fully Functional */}
         <div className="lg:col-span-4 bg-white dark:bg-slate-800 rounded-[2.5rem] p-7 border border-slate-200/80 dark:border-slate-700 shadow-sm flex flex-col justify-between">
@@ -582,7 +582,7 @@ export const DashboardPage: React.FC = () => {
              </button>
            </div>
            
-           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4">
              {recentTasks.map(task => (
                <div key={task.id} className="bg-slate-50/80 dark:bg-zinc-800/50 border border-slate-200/70 dark:border-zinc-700 rounded-3xl p-5 hover:bg-white dark:hover:bg-zinc-800 hover:border-red-200 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between h-44" onClick={() => navigate('/tasks')}>
                  <div className="flex justify-between items-start">

@@ -3,6 +3,7 @@ import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea
 import { Task } from '../../types';
 import { api } from '../../services/api';
 import { Calendar, MessageSquare, CheckCircle, Eye, AlertCircle, Clock } from 'lucide-react';
+import { soundService } from '../../services/soundService';
 
 const COLUMNS = [
   { id: 'TODO',        label: 'To Do',      color: 'bg-slate-400',   icon: Clock,        bg: 'bg-slate-50/70 border-slate-200/60' },
@@ -38,6 +39,9 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ tasks, onTaskClick, on
     if (destination.droppableId === source.droppableId) return;
     try {
       await api.patch(`/tasks/${draggableId}/status`, { status: destination.droppableId });
+      if (destination.droppableId === 'COMPLETED') {
+        soundService.playSuccessChime();
+      }
       onTaskUpdated();
     } catch (err) {
       console.error('Failed to update task status:', err);
@@ -51,7 +55,9 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ tasks, onTaskClick, on
 
   return (
     <DragDropContext onDragStart={onDragStart} onDragEnd={onDragEnd}>
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      {/* On mobile: horizontal scroll so all 4 columns are reachable */}
+      <div className="overflow-x-auto -mx-1 px-1 pb-2">
+        <div className="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4 min-w-[640px] xl:min-w-0">
         {COLUMNS.map((col) => {
           const colTasks = getColumnTasks(col.id);
           const Icon = col.icon;
@@ -137,6 +143,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ tasks, onTaskClick, on
             </div>
           );
         })}
+        </div>
       </div>
     </DragDropContext>
   );

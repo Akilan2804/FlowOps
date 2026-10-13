@@ -20,6 +20,9 @@ frontend/.env.*.local
 .env
 .env.local
 application-local.properties
+pass.flowops.txt
+*.pass.txt
+
 
 # ===== IDE / OS =====
 .idea/
@@ -28,3 +31,6 @@ application-local.properties
 .DS_Store
 Thumbs.db
 *.log
+*.zip
+*.make
+

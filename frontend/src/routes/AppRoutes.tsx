@@ -7,6 +7,7 @@ import { Spinner } from '../components/ui/Spinner';
 
 // Lazy loaded page components for fast initial load
 const LoginPage = lazy(() => import('../pages/auth/LoginPage').then(m => ({ default: m.LoginPage })));
+const ResetPasswordPage = lazy(() => import('../pages/auth/ResetPasswordPage').then(m => ({ default: m.ResetPasswordPage })));
 const DashboardPage = lazy(() => import('../pages/dashboard/DashboardPage').then(m => ({ default: m.DashboardPage })));
 const ProjectsPage = lazy(() => import('../pages/projects/ProjectsPage').then(m => ({ default: m.ProjectsPage })));
 const ProjectDetailsPage = lazy(() => import('../pages/projects/ProjectDetailsPage').then(m => ({ default: m.ProjectDetailsPage })));
@@ -19,6 +20,7 @@ const EmployeesPage = lazy(() => import('../pages/employees/EmployeesPage').then
 const DepartmentsPage = lazy(() => import('../pages/departments/DepartmentsPage').then(m => ({ default: m.DepartmentsPage })));
 const SettingsPage = lazy(() => import('../pages/settings/SettingsPage').then(m => ({ default: m.SettingsPage })));
 const IntegrationsPage = lazy(() => import('../pages/integrations/IntegrationsPage').then(m => ({ default: m.IntegrationsPage })));
+const TimesheetPage = lazy(() => import('../pages/timesheet/TimesheetPage').then(m => ({ default: m.TimesheetPage })));
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
 
 const PageLoader = () => (
@@ -33,6 +35,7 @@ export const AppRoutes: React.FC = () => {
       <Routes>
         {/* Public Auth Routes */}
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
 
         {/* Protected Main Application Routes */}
         <Route element={<ProtectedRoute />}>
@@ -43,6 +46,7 @@ export const AppRoutes: React.FC = () => {
             <Route path="/tasks" element={<TasksPage />} />
             <Route path="/leave" element={<LeavePage />} />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/timesheet" element={<TimesheetPage />} />
             <Route path="/settings" element={<SettingsPage />} />
 
             {/* Manager & Admin Routes */}

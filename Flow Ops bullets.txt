@@ -1,0 +1,11 @@
+Flow Ops bullets
+
+[N] modules: how many main sections the app has. If it has Projects, Tasks, Employees, and a Dashboard, that's 4.
+[N] REST endpoints: how many API routes your backend has. Count the router.get, .post, .put, and .delete lines in your Express code.
+[Vercel/Render]: the platform you hosted it on.
+[live link]: the link to the live app. This is the same one as above if you only deployed once.
+
+If you haven't deployed it, put it on Vercel (frontend) and Render (backend). Both have free plans, and a working link helps a lot.
+----------------------------------------------
+[live link]: its deployed link. If it isn't deployed, delete the whole — [live link] part.
+-----------------------------------------------

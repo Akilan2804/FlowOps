@@ -5,6 +5,7 @@ import { Notification } from '../../types';
 import { supabase } from '../../services/supabaseClient';
 import { useAuth } from '../../context/AuthContext';
 import { formatDistanceToNow } from 'date-fns';
+import { soundService } from '../../services/soundService';
 
 const TYPE_STYLES: Record<string, { icon: string; color: string }> = {
   TASK_ASSIGNED:    { icon: '📋', color: 'bg-blue-50 text-blue-700 border border-blue-100' },
@@ -62,9 +63,10 @@ export const NotificationCenter: React.FC = () => {
           filter: `user_id=eq.${supabaseUser.id}`,
         },
         (payload) => {
-          // New notification arrived — pulse the bell and update count
+          // New notification arrived — pulse the bell, play audio chime, and update count
           setUnreadCount(prev => prev + 1);
           setPulse(true);
+          soundService.playNotificationChime();
           setTimeout(() => setPulse(false), 2000);
           // If panel is open, prepend the new notification
           if (isOpen) {

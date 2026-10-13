@@ -42,39 +42,43 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
 
   return (
     <>
-      <header className="h-[80px] px-6 lg:px-10 flex items-center justify-between bg-transparent pt-6 pb-2">
-        <div className="flex items-center gap-4">
+      <header className="h-[64px] md:h-[72px] px-4 sm:px-6 lg:px-10 flex items-center justify-between bg-transparent pt-3 pb-2 shrink-0">
+        <div className="flex items-center gap-3">
           <button
             onClick={onOpenMobileMenu}
             className="md:hidden p-2 text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-700 rounded-full shadow-sm"
           >
             <Menu className="w-5 h-5" />
           </button>
+          {/* Brand wordmark on mobile (sidebar hidden) */}
+          <span className="md:hidden font-display font-bold text-lg text-slate-900 dark:text-white">
+            Flow<span className="text-[#e50914]">Ops</span>
+          </span>
         </div>
 
         {/* Right Controls Island */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <button 
             onClick={() => navigate('/tasks')}
-            className="hidden sm:flex items-center gap-2 bg-[#e50914] hover:bg-[#c50711] text-white px-5 py-2.5 rounded-full text-[13px] font-semibold shadow-md shadow-[#e50914]/25 transition-all hover:scale-[1.02] active:scale-[0.98]"
+            className="hidden sm:flex items-center gap-2 bg-[#e50914] hover:bg-[#c50711] text-white px-4 py-2 rounded-full text-[13px] font-semibold shadow-md shadow-[#e50914]/25 transition-all hover:scale-[1.02] active:scale-[0.98]"
           >
             <Plus className="w-4 h-4" /> Create
           </button>
 
           <button 
             onClick={() => setIsSearchOpen(true)}
-            className="w-10 h-10 bg-white dark:bg-slate-700 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-200 shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:shadow-[0_4px_15px_rgba(229,9,20,0.15)] hover:text-[#e50914] transition-all cursor-pointer"
+            className="w-9 h-9 bg-white dark:bg-slate-700 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-200 shadow-sm hover:shadow-[0_4px_15px_rgba(229,9,20,0.15)] hover:text-[#e50914] transition-all cursor-pointer"
             title="Search FlowOps"
           >
             <Search className="w-4 h-4" strokeWidth={2.5} />
           </button>
 
-          <div className="bg-white dark:bg-slate-700 rounded-full shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center">
+          <div className="bg-white dark:bg-slate-700 rounded-full shadow-sm flex items-center justify-center">
              <NotificationCenter />
           </div>
 
           <div 
-            className="w-10 h-10 rounded-full bg-slate-200 overflow-hidden ml-1 border-2 border-white dark:border-zinc-700 shadow-sm cursor-pointer" 
+            className="w-9 h-9 rounded-full bg-slate-200 overflow-hidden border-2 border-white dark:border-zinc-700 shadow-sm cursor-pointer" 
             onClick={() => navigate('/profile')}
             title="User profile"
           >

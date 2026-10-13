@@ -6,7 +6,8 @@ import { Spinner } from '../components/ui/Spinner';
 export const ProtectedRoute: React.FC = () => {
   const { session, user, loading } = useAuth();
 
-  if (loading) {
+  // Only display full-screen loading spinner if actively loading and no session or user is available
+  if (loading && !session && !user) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#f4f5f8] dark:bg-slate-950">
         <Spinner size="lg" />
@@ -14,7 +15,7 @@ export const ProtectedRoute: React.FC = () => {
     );
   }
 
-  // If no Supabase session or user, redirect to login
+  // If no Supabase session and no user, redirect to login
   if (!session && !user) {
     return <Navigate to="/login" replace />;
   }

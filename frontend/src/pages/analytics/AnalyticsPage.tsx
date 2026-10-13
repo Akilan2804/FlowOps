@@ -3,7 +3,8 @@ import { api } from '../../services/api';
 import { DashboardStats } from '../../types';
 import { Card } from '../../components/ui/Card';
 import { Spinner } from '../../components/ui/Spinner';
-import { BarChart3, TrendingUp, CheckCircle, Clock, Zap, Target, Users, Award } from 'lucide-react';
+import { exportService } from '../../services/exportService';
+import { BarChart3, TrendingUp, CheckCircle, Clock, Zap, Target, Users, Award, Download, FileSpreadsheet } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, AreaChart, Area, RadialBarChart, RadialBar, Legend
@@ -62,6 +63,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 export const AnalyticsPage: React.FC = () => {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [weeklyHours, setWeeklyHours] = useState<Array<{ day: string; hours: number }>>([]);
 
   useEffect(() => { loadAnalytics(); }, []);
 
@@ -75,6 +77,27 @@ export const AnalyticsPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
+    // Build weekly hours from localStorage timesheet entries
+    try {
+      const entries: Array<{ date: string; hoursLogged: number }> =
+        JSON.parse(localStorage.getItem('flowops_time_entries') || '[]');
+      const now = new Date();
+      const day = now.getDay();
+      const monday = new Date(now);
+      monday.setDate(now.getDate() - ((day + 6) % 7));
+      monday.setHours(0, 0, 0, 0);
+      const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const data = labels.map((label, i) => {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        const ds = d.toISOString().split('T')[0];
+        const hours = entries
+          .filter(e => e.date === ds)
+          .reduce((s, e) => s + e.hoursLogged, 0);
+        return { day: label, hours: parseFloat(hours.toFixed(1)) };
+      });
+      setWeeklyHours(data);
+    } catch {}
   };
 
   if (loading) return <Spinner size="lg" />;
@@ -96,7 +119,7 @@ export const AnalyticsPage: React.FC = () => {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
         {[
           {
             label: 'Task Completion',
@@ -135,7 +158,7 @@ export const AnalyticsPage: React.FC = () => {
       </div>
 
       {/* Charts Row 1 */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
         {/* Completion Rate Radial */}
         <Card className="p-6 flex flex-col items-center justify-center">
           <p className="text-sm font-bold text-slate-900 mb-2">Overall Completion Rate</p>
@@ -223,6 +246,95 @@ export const AnalyticsPage: React.FC = () => {
                 </div>
               ))}
             </div>
+          </div>
+        </Card>
+      </div>
+
+      {/* Charts Row 3 – Weekly Hours + Export */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Weekly Hours Bar (from timesheet) */}
+        <Card className="p-6">
+          <div className="flex items-center justify-between mb-4">
+            <p className="text-sm font-bold text-slate-900 dark:text-white">Weekly Time Logged</p>
+            <span className="text-[11px] font-bold text-slate-400 bg-slate-100 dark:bg-zinc-800 px-2 py-0.5 rounded-full">
+              {weeklyHours.reduce((s, d) => s + d.hours, 0).toFixed(1)}h this week
+            </span>
+          </div>
+          <div className="h-52">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={weeklyHours} barSize={28}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                <XAxis dataKey="day" stroke="#64748b" fontSize={11} fontWeight={600} />
+                <YAxis stroke="#64748b" fontSize={11} fontWeight={600} unit="h" />
+                <Tooltip content={<CustomTooltip />} />
+                <Bar dataKey="hours" name="Hours" radius={[8, 8, 0, 0]}>
+                  {weeklyHours.map((_, index) => (
+                    <Cell key={index} fill={COLORS[index % COLORS.length]} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </Card>
+
+        {/* Quick Export Panel */}
+        <Card className="p-6 flex flex-col justify-between">
+          <div>
+            <p className="text-sm font-bold text-slate-900 dark:text-white mb-1">Export Reports</p>
+            <p className="text-xs text-slate-500 mb-5">Download analytics data as CSV or PDF for sharing and archiving.</p>
+          </div>
+          <div className="space-y-3">
+            {[
+              {
+                label: 'Task Completion CSV',
+                icon: <Download className="w-4 h-4 text-emerald-600" />,
+                onClick: () => {
+                  const headers = ['Month', 'Completed', 'Created'];
+                  const rows = s.monthlyCompletionTrend.map(m => [m.month, m.completed, m.created]);
+                  exportService.exportToCSV(`FlowOps_TaskVelocity_${new Date().toISOString().split('T')[0]}`, headers, rows);
+                },
+              },
+              {
+                label: 'Priority Distribution PDF',
+                icon: <FileSpreadsheet className="w-4 h-4 text-[#e50914]" />,
+                onClick: () => {
+                  const headers = ['Priority', 'Count'];
+                  const rows = s.taskPriorityDistribution.map(d => [d.name, d.value]);
+                  exportService.exportToPDF(
+                    `FlowOps_PriorityReport_${new Date().toISOString().split('T')[0]}`,
+                    'Task Priority Distribution Report',
+                    `Total tasks: ${s.totalTasks}`,
+                    headers, rows
+                  );
+                },
+              },
+              {
+                label: 'Project Status PDF',
+                icon: <FileSpreadsheet className="w-4 h-4 text-blue-600" />,
+                onClick: () => {
+                  const headers = ['Status', 'Count'];
+                  const rows = s.projectStatusDistribution.map(d => [d.name, d.value]);
+                  exportService.exportToPDF(
+                    `FlowOps_ProjectStatus_${new Date().toISOString().split('T')[0]}`,
+                    'Project Status Distribution Report',
+                    `Active projects: ${s.activeProjects}`,
+                    headers, rows
+                  );
+                },
+              },
+            ].map(item => (
+              <button
+                key={item.label}
+                onClick={item.onClick}
+                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-slate-200 dark:border-zinc-700 hover:border-[#e50914]/50 hover:bg-red-50/40 dark:hover:bg-red-950/20 transition-all text-left group"
+              >
+                <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-zinc-800 flex items-center justify-center group-hover:bg-white dark:group-hover:bg-zinc-700 transition-colors">
+                  {item.icon}
+                </div>
+                <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">{item.label}</span>
+                <Download className="w-3.5 h-3.5 text-slate-300 group-hover:text-[#e50914] ml-auto transition-colors" />
+              </button>
+            ))}
           </div>
         </Card>
       </div>

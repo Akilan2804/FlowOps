@@ -9,8 +9,9 @@ import { Spinner } from '../../components/ui/Spinner';
 import { 
   Sun, Moon, Lock, Shield, Save, Bell, Globe, 
   Monitor, Palette, Languages, Clock, Sliders,
-  BellOff, BellRing, User, Mail, Calendar, Check
+  BellOff, BellRing, User, Mail, Calendar, Check, Volume2
 } from 'lucide-react';
+import { soundService } from '../../services/soundService';
 
 // Reusable toggle switch
 const Toggle: React.FC<{ checked: boolean; onChange: () => void; label?: string }> = ({ checked, onChange, label }) => (
@@ -295,8 +296,27 @@ export const SettingsPage: React.FC = () => {
         <SettingRow icon={<Mail className="w-4 h-4" />} title="Email Notifications" description="Receive important updates via email">
           <Toggle checked={!!settings?.notificationEmail} onChange={() => handleToggle('notificationEmail')} />
         </SettingRow>
-        <SettingRow icon={<BellOff className="w-4 h-4" />} title="Sound Notifications" description="Play a sound when notifications arrive">
-          <Toggle checked={soundNotif} onChange={() => setSoundNotif(p => !p)} />
+        <SettingRow icon={<Volume2 className="w-4 h-4" />} title="Sound Chimes & Effects" description="Play pleasant audio chimes on real-time alerts and task completions">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => soundService.playNotificationChime()}
+              className="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors"
+              title="Test audio chime"
+            >
+              Test Chime
+            </button>
+            <Toggle 
+              checked={soundNotif} 
+              onChange={() => {
+                const next = !soundNotif;
+                setSoundNotif(next);
+                soundService.setEnabled(next);
+                localStorage.setItem('fo_sound', next ? 'true' : 'false');
+                if (next) soundService.playNotificationChime();
+              }} 
+            />
+          </div>
         </SettingRow>
         <SettingRow icon={<Monitor className="w-4 h-4" />} title="Desktop Notifications" description={desktopNotif ? 'Enabled — click to disable' : 'Allow browser push notifications'}>
           <Toggle checked={desktopNotif} onChange={requestDesktopNotif} />

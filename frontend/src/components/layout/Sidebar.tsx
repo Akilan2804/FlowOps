@@ -3,7 +3,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import {
   LayoutDashboard, CalendarDays, CheckSquare, BarChart3,
-  FileText, Puzzle, Users, Settings, Briefcase, UserCircle, HelpCircle, LogOut
+  FileText, Puzzle, Users, Settings, Briefcase, UserCircle, HelpCircle, LogOut, Timer
 } from 'lucide-react';
 import { SupportModal } from '../support/SupportModal';
 
@@ -26,6 +26,7 @@ export const Sidebar: React.FC<{ onCloseMobile?: () => void }> = ({ onCloseMobil
     { label: 'Dashboard', path: '/', icon: LayoutDashboard, show: true },
     { label: 'Projects', path: '/projects', icon: Briefcase, show: true },
     { label: 'My Tasks', path: '/tasks', icon: CheckSquare, show: true },
+    { label: 'Timesheet', path: '/timesheet', icon: Timer, show: true },
     { label: 'Leave', path: '/leave', icon: CalendarDays, show: true },
     { label: 'Approvals', path: '/approvals', icon: FileText, show: isManager },
     { label: 'Statistics', path: '/analytics', icon: BarChart3, show: isManager },
