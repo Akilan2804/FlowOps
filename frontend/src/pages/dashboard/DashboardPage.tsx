@@ -58,12 +58,7 @@ export const DashboardPage: React.FC = () => {
       const saved = localStorage.getItem(GOALS_KEY);
       if (saved) return JSON.parse(saved);
     } catch {}
-    return [
-      { id: '1', text: 'Finish Phase 1 Code', completed: true },
-      { id: '2', text: 'Deploy to Render', completed: false },
-      { id: '3', text: 'Test Webhooks', completed: false },
-      { id: '4', text: 'Team Meeting', completed: false },
-    ];
+    return [];
   });
   const [isAddingGoal, setIsAddingGoal] = useState(false);
   const [newGoalText, setNewGoalText] = useState('');
@@ -106,23 +101,23 @@ export const DashboardPage: React.FC = () => {
       setRecentTasks(tasksRes.data.content || []);
     } catch (e) {
       setStats({
-        activeProjects: 2,
-        totalEmployees: 24,
-        taskCompletionRate: 85,
-        totalTasks: 43,
-        completedTasks: 28,
-        pendingApprovals: 1,
-        myPendingTasks: 14,
+        activeProjects: 0,
+        totalEmployees: 1,
+        taskCompletionRate: 0,
+        totalTasks: 0,
+        completedTasks: 0,
+        pendingApprovals: 0,
+        myPendingTasks: 0,
         projectStatusDistribution: [],
         taskPriorityDistribution: [],
         monthlyCompletionTrend: [
-          { month: 'M', completed: 20, created: 30 },
-          { month: 'T', completed: 35, created: 25 },
-          { month: 'W', completed: 25, created: 40 },
-          { month: 'T', completed: 45, created: 20 },
-          { month: 'F', completed: 60, created: 50 },
-          { month: 'S', completed: 75, created: 45 },
-          { month: 'S', completed: 85, created: 60 },
+          { month: 'M', completed: 0, created: 0 },
+          { month: 'T', completed: 0, created: 0 },
+          { month: 'W', completed: 0, created: 0 },
+          { month: 'T', completed: 0, created: 0 },
+          { month: 'F', completed: 0, created: 0 },
+          { month: 'S', completed: 0, created: 0 },
+          { month: 'S', completed: 0, created: 0 },
         ]
       });
     } finally {
@@ -158,15 +153,15 @@ export const DashboardPage: React.FC = () => {
   };
 
   const handleDownloadReport = () => {
-    const s = stats || { totalTasks: 43, activeProjects: 2, completedTasks: 28, taskCompletionRate: 85, myPendingTasks: 14 };
+    const s = stats || { totalTasks: 0, activeProjects: 0, completedTasks: 0, taskCompletionRate: 0, myPendingTasks: 0 };
     const csvContent = 
       `FlowOps Monthly Operational Report\n` +
       `Date,${new Date().toLocaleDateString()}\n` +
-      `Total Tasks,${s.totalTasks || 43}\n` +
-      `Active Projects,${s.activeProjects || 2}\n` +
-      `Completed Tasks,${s.completedTasks || 28}\n` +
-      `Pending Tasks,${s.myPendingTasks || 14}\n` +
-      `Completion Rate,${s.taskCompletionRate || 85}%\n`;
+      `Total Tasks,${s.totalTasks ?? 0}\n` +
+      `Active Projects,${s.activeProjects ?? 0}\n` +
+      `Completed Tasks,${s.completedTasks ?? 0}\n` +
+      `Pending Tasks,${s.myPendingTasks ?? 0}\n` +
+      `Completion Rate,${s.taskCompletionRate ?? 0}%\n`;
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -210,20 +205,20 @@ export const DashboardPage: React.FC = () => {
   if (loading) return <Spinner size="lg" />;
 
   const s = stats || {
-    totalTasks: 43, activeProjects: 2, myPendingTasks: 14, completedTasks: 28,
-    taskCompletionRate: 85,
+    totalTasks: 0, activeProjects: 0, myPendingTasks: 0, completedTasks: 0,
+    taskCompletionRate: 0,
     monthlyCompletionTrend: [
-      { month: 'M', completed: 20, created: 30 },
-      { month: 'T', completed: 35, created: 25 },
-      { month: 'W', completed: 25, created: 40 },
-      { month: 'T', completed: 45, created: 20 },
-      { month: 'F', completed: 60, created: 50 },
-      { month: 'S', completed: 75, created: 45 },
-      { month: 'S', completed: 85, created: 60 },
+      { month: 'M', completed: 0, created: 0 },
+      { month: 'T', completed: 0, created: 0 },
+      { month: 'W', completed: 0, created: 0 },
+      { month: 'T', completed: 0, created: 0 },
+      { month: 'F', completed: 0, created: 0 },
+      { month: 'S', completed: 0, created: 0 },
+      { month: 'S', completed: 0, created: 0 },
     ]
   };
 
-  const completionPct = Math.round(s.taskCompletionRate ?? 85);
+  const completionPct = Math.round(s.taskCompletionRate ?? (s.totalTasks > 0 ? (s.completedTasks / s.totalTasks) * 100 : 0));
   const radialData = [{ name: 'Progress', value: completionPct, fill: '#e50914' }];
 
   return (
@@ -293,11 +288,11 @@ export const DashboardPage: React.FC = () => {
             
             <div className="grid grid-cols-2 gap-3 sm:gap-6 mb-5 sm:mb-8 items-start">
               <div>
-                <span className="text-2xl sm:text-4xl lg:text-5xl font-display font-extrabold text-white tracking-tight leading-none block">{s.totalTasks || 43}</span>
+                <span className="text-2xl sm:text-4xl lg:text-5xl font-display font-extrabold text-white tracking-tight leading-none block">{s.totalTasks ?? 0}</span>
                 <p className="text-[11px] sm:text-xs text-slate-400 font-semibold leading-tight mt-1.5 sm:mt-2">Tasks done for all time</p>
               </div>
               <div>
-                <span className="text-2xl sm:text-4xl lg:text-5xl font-display font-extrabold text-white tracking-tight leading-none block">{s.activeProjects || 2}</span>
+                <span className="text-2xl sm:text-4xl lg:text-5xl font-display font-extrabold text-white tracking-tight leading-none block">{s.activeProjects ?? 0}</span>
                 <p className="text-[11px] sm:text-xs text-slate-400 font-semibold leading-tight mt-1.5 sm:mt-2">projects are active</p>
               </div>
             </div>
@@ -306,17 +301,17 @@ export const DashboardPage: React.FC = () => {
           <div className="grid grid-cols-3 gap-2 sm:gap-3">
             <div className="bg-white dark:bg-zinc-900 text-slate-900 dark:text-white rounded-2xl p-2.5 sm:p-4 flex flex-col items-center justify-center text-center shadow-sm border border-slate-100 dark:border-zinc-800">
               <Target className="w-4 h-4 sm:w-5 sm:h-5 text-[#e50914] mb-1" />
-              <span className="text-base sm:text-2xl font-bold font-display">{s.totalTasks || 43}</span>
+              <span className="text-base sm:text-2xl font-bold font-display">{s.totalTasks ?? 0}</span>
               <span className="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">Tasks</span>
             </div>
             <div className="bg-white dark:bg-zinc-900 text-slate-900 dark:text-white rounded-2xl p-2.5 sm:p-4 flex flex-col items-center justify-center text-center shadow-sm border border-slate-100 dark:border-zinc-800">
               <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 text-[#e50914] mb-1 animate-spin-slow" />
-              <span className="text-base sm:text-2xl font-bold font-display">{s.myPendingTasks || 14}</span>
+              <span className="text-base sm:text-2xl font-bold font-display">{s.myPendingTasks ?? 0}</span>
               <span className="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">In Progress</span>
             </div>
             <div className="bg-white dark:bg-zinc-900 text-slate-900 dark:text-white rounded-2xl p-2.5 sm:p-4 flex flex-col items-center justify-center text-center shadow-sm border border-slate-100 dark:border-zinc-800">
               <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-500 mb-1" />
-              <span className="text-base sm:text-2xl font-bold font-display">{s.completedTasks || 28}</span>
+              <span className="text-base sm:text-2xl font-bold font-display">{s.completedTasks ?? 0}</span>
               <span className="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">Completed</span>
             </div>
           </div>
@@ -406,7 +401,9 @@ export const DashboardPage: React.FC = () => {
             <div className="flex justify-between items-start">
               <div>
                 <h2 className="text-base font-display font-bold text-slate-900 dark:text-white">Month progress</h2>
-                <p className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">+20% compared to last month</p>
+                <p className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">
+                  {s.totalTasks > 0 ? `${completionPct}% completed overall` : 'No tasks recorded yet'}
+                </p>
               </div>
               <div className="flex items-center gap-1">
                 <button 
