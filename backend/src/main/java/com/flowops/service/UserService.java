@@ -109,11 +109,16 @@ public class UserService {
             throw new ResourceNotFoundException("User not found in organization");
         }
 
-        if (request.getFullName() != null) user.setFullName(request.getFullName());
-        if (request.getRole() != null) user.setRole(request.getRole());
-        if (request.getPhone() != null) user.setPhone(request.getPhone());
-        if (request.getJobTitle() != null) user.setJobTitle(request.getJobTitle());
-        if (request.getStatus() != null) user.setStatus(request.getStatus());
+        if (request.getFullName() != null)
+            user.setFullName(request.getFullName());
+        if (request.getRole() != null)
+            user.setRole(request.getRole());
+        if (request.getPhone() != null)
+            user.setPhone(request.getPhone());
+        if (request.getJobTitle() != null)
+            user.setJobTitle(request.getJobTitle());
+        if (request.getStatus() != null)
+            user.setStatus(request.getStatus());
 
         if (request.getDepartmentId() != null) {
             Department dept = departmentRepository.findByIdAndOrganizationId(request.getDepartmentId(), orgId)

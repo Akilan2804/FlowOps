@@ -22,7 +22,8 @@ public class ActivityLogController {
     private final ActivityLogService activityLogService;
 
     @GetMapping
-    public ResponseEntity<List<ActivityLogDto>> getRecentActivity(@AuthenticationPrincipal UserPrincipal userPrincipal) {
+    public ResponseEntity<List<ActivityLogDto>> getRecentActivity(
+            @AuthenticationPrincipal UserPrincipal userPrincipal) {
         List<ActivityLogDto> logs = activityLogService.getRecentOrgActivity(userPrincipal.getOrgId());
         return ResponseEntity.ok(logs);
     }
