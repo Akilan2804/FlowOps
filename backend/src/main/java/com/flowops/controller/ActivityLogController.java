@@ -3,7 +3,6 @@ package com.flowops.controller;
 import com.flowops.dto.ActivityLogDto;
 import com.flowops.security.UserPrincipal;
 import com.flowops.service.ActivityLogService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,10 +15,13 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/activity")
-@RequiredArgsConstructor
 public class ActivityLogController {
 
     private final ActivityLogService activityLogService;
+
+    public ActivityLogController(ActivityLogService activityLogService) {
+        this.activityLogService = activityLogService;
+    }
 
     @GetMapping
     public ResponseEntity<List<ActivityLogDto>> getRecentActivity(

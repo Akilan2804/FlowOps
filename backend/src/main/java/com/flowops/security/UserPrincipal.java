@@ -1,8 +1,6 @@
 package com.flowops.security;
 
 import com.flowops.entity.User;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -11,8 +9,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.UUID;
 
-@AllArgsConstructor
-@Getter
 public class UserPrincipal implements UserDetails {
 
     private UUID id;
@@ -20,6 +16,14 @@ public class UserPrincipal implements UserDetails {
     private String email;
     private User.Role role;
     private Collection<? extends GrantedAuthority> authorities;
+
+    public UserPrincipal(UUID id, UUID orgId, String email, User.Role role, Collection<? extends GrantedAuthority> authorities) {
+        this.id = id;
+        this.orgId = orgId;
+        this.email = email;
+        this.role = role;
+        this.authorities = authorities;
+    }
 
     public static UserPrincipal create(User user) {
         GrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + user.getRole().name());
@@ -30,6 +34,27 @@ public class UserPrincipal implements UserDetails {
                 user.getRole(),
                 Collections.singletonList(authority)
         );
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public UUID getOrgId() {
+        return orgId;
+    }
+
+    public User.Role getRole() {
+        return role;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return authorities;
     }
 
     @Override

@@ -8,7 +8,6 @@ import com.flowops.repository.OrganizationRepository;
 import com.flowops.repository.UserRepository;
 import com.flowops.security.UserPrincipal;
 import com.flowops.service.NotificationService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,12 +20,19 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/support")
-@RequiredArgsConstructor
 public class SupportController {
 
     private final UserRepository userRepository;
     private final OrganizationRepository organizationRepository;
     private final NotificationService notificationService;
+
+    public SupportController(UserRepository userRepository,
+                             OrganizationRepository organizationRepository,
+                             NotificationService notificationService) {
+        this.userRepository = userRepository;
+        this.organizationRepository = organizationRepository;
+        this.notificationService = notificationService;
+    }
 
     @PostMapping("/ticket")
     public ResponseEntity<Map<String, String>> submitTicket(
@@ -47,11 +53,11 @@ public class SupportController {
 
         for (User admin : admins) {
             notificationService.createNotification(
-                    admin, 
-                    org, 
-                    "SUPPORT_TICKET", 
-                    messageTitle, 
-                    messageBody, 
+                    admin,
+                    org,
+                    "SUPPORT_TICKET",
+                    messageTitle,
+                    messageBody,
                     "{}"
             );
         }
