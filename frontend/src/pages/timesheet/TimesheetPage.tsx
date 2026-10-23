@@ -259,19 +259,21 @@ export const TimesheetPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-display font-bold text-slate-900 dark:text-white">Time Tracking</h1>
-          <p className="text-sm text-slate-500">Log and review your work hours across projects and tasks</p>
+          <h1 className="text-xl sm:text-2xl font-display font-bold text-slate-900 dark:text-white">Time Tracking</h1>
+          <p className="text-xs sm:text-sm text-slate-500">Log and review your work hours across projects and tasks</p>
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          <Button variant="outline" icon={<Download className="w-4 h-4 text-emerald-600" />} onClick={handleExportCSV}>
-            Export CSV
-          </Button>
-          <Button variant="outline" icon={<FileSpreadsheet className="w-4 h-4 text-[#e50914]" />} onClick={handleExportPDF}>
-            Export PDF
-          </Button>
-          <Button icon={<Plus className="w-4 h-4" />} onClick={openCreate}>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-2">
+          <div className="flex items-center justify-end gap-1.5 shrink-0">
+            <Button variant="outline" size="sm" icon={<Download className="w-4 h-4 text-emerald-600 shrink-0" />} onClick={handleExportCSV} className="px-3 py-1.5">
+              <span className="hidden sm:inline">Export </span>CSV
+            </Button>
+            <Button variant="outline" size="sm" icon={<FileSpreadsheet className="w-4 h-4 text-[#e50914] shrink-0" />} onClick={handleExportPDF} className="px-3 py-1.5">
+              <span className="hidden sm:inline">Export </span>PDF
+            </Button>
+          </div>
+          <Button icon={<Plus className="w-4 h-4 shrink-0" />} onClick={openCreate} className="w-full sm:w-auto justify-center shadow-md shadow-[#e50914]/20">
             Log Time
           </Button>
         </div>

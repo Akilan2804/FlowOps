@@ -158,7 +158,7 @@ export const DashboardPage: React.FC = () => {
   };
 
   const handleDownloadReport = () => {
-    const s = stats || { totalTasks: 43, activeProjects: 2, completedTasks: 28, taskCompletionRate: 85 };
+    const s = stats || { totalTasks: 43, activeProjects: 2, completedTasks: 28, taskCompletionRate: 85, myPendingTasks: 14 };
     const csvContent = 
       `FlowOps Monthly Operational Report\n` +
       `Date,${new Date().toLocaleDateString()}\n` +
@@ -291,33 +291,33 @@ export const DashboardPage: React.FC = () => {
               </div>
             </div>
             
-            <div className="grid grid-cols-2 gap-4 sm:gap-6 mb-6 sm:mb-8 items-start">
+            <div className="grid grid-cols-2 gap-3 sm:gap-6 mb-5 sm:mb-8 items-start">
               <div>
-                <span className="text-4xl sm:text-5xl font-display font-extrabold text-white tracking-tight leading-none block">{s.totalTasks || 43}</span>
-                <p className="text-xs text-slate-400 font-semibold leading-tight mt-2">Tasks done for all time</p>
+                <span className="text-2xl sm:text-4xl lg:text-5xl font-display font-extrabold text-white tracking-tight leading-none block">{s.totalTasks || 43}</span>
+                <p className="text-[11px] sm:text-xs text-slate-400 font-semibold leading-tight mt-1.5 sm:mt-2">Tasks done for all time</p>
               </div>
               <div>
-                <span className="text-4xl sm:text-5xl font-display font-extrabold text-white tracking-tight leading-none block">{s.activeProjects || 2}</span>
-                <p className="text-xs text-slate-400 font-semibold leading-tight mt-2">projects are active</p>
+                <span className="text-2xl sm:text-4xl lg:text-5xl font-display font-extrabold text-white tracking-tight leading-none block">{s.activeProjects || 2}</span>
+                <p className="text-[11px] sm:text-xs text-slate-400 font-semibold leading-tight mt-1.5 sm:mt-2">projects are active</p>
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
-            <div className="bg-white dark:bg-zinc-900 text-slate-900 dark:text-white rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm border border-slate-100 dark:border-zinc-800">
-              <Target className="w-5 h-5 text-[#e50914] mb-1" />
-              <span className="text-2xl font-bold font-display">{s.totalTasks || 43}</span>
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">Tasks</span>
+          <div className="grid grid-cols-3 gap-2 sm:gap-3">
+            <div className="bg-white dark:bg-zinc-900 text-slate-900 dark:text-white rounded-2xl p-2.5 sm:p-4 flex flex-col items-center justify-center text-center shadow-sm border border-slate-100 dark:border-zinc-800">
+              <Target className="w-4 h-4 sm:w-5 sm:h-5 text-[#e50914] mb-1" />
+              <span className="text-base sm:text-2xl font-bold font-display">{s.totalTasks || 43}</span>
+              <span className="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">Tasks</span>
             </div>
-            <div className="bg-white dark:bg-zinc-900 text-slate-900 dark:text-white rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm border border-slate-100 dark:border-zinc-800">
-              <Loader2 className="w-5 h-5 text-[#e50914] mb-1 animate-spin-slow" />
-              <span className="text-2xl font-bold font-display">{s.myPendingTasks || 14}</span>
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">In Progress</span>
+            <div className="bg-white dark:bg-zinc-900 text-slate-900 dark:text-white rounded-2xl p-2.5 sm:p-4 flex flex-col items-center justify-center text-center shadow-sm border border-slate-100 dark:border-zinc-800">
+              <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 text-[#e50914] mb-1 animate-spin-slow" />
+              <span className="text-base sm:text-2xl font-bold font-display">{s.myPendingTasks || 14}</span>
+              <span className="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">In Progress</span>
             </div>
-            <div className="bg-white dark:bg-zinc-900 text-slate-900 dark:text-white rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm border border-slate-100 dark:border-zinc-800">
-              <CheckCircle2 className="w-5 h-5 text-emerald-500 mb-1" />
-              <span className="text-2xl font-bold font-display">{s.completedTasks || 28}</span>
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">Completed</span>
+            <div className="bg-white dark:bg-zinc-900 text-slate-900 dark:text-white rounded-2xl p-2.5 sm:p-4 flex flex-col items-center justify-center text-center shadow-sm border border-slate-100 dark:border-zinc-800">
+              <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-500 mb-1" />
+              <span className="text-base sm:text-2xl font-bold font-display">{s.completedTasks || 28}</span>
+              <span className="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">Completed</span>
             </div>
           </div>
         </div>
@@ -466,9 +466,9 @@ export const DashboardPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6">
         
         {/* Month Goals Card - Fully Functional */}
-        <div className="lg:col-span-4 bg-white dark:bg-slate-800 rounded-[2.5rem] p-7 border border-slate-200/80 dark:border-slate-700 shadow-sm flex flex-col justify-between">
+        <div className="lg:col-span-4 bg-white dark:bg-slate-800 rounded-[2rem] md:rounded-[2.5rem] p-5 sm:p-7 border border-slate-200/80 dark:border-slate-700 shadow-sm flex flex-col justify-between">
           <div>
-            <div className="flex justify-between items-center mb-6">
+            <div className="flex justify-between items-center mb-5 sm:mb-6">
               <h2 className="text-base font-display font-bold text-slate-900 dark:text-white">Month goals:</h2>
               <div className="flex items-center gap-2">
                 <button
@@ -572,8 +572,8 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* Tasks in process */}
-        <div className="lg:col-span-8 bg-white dark:bg-[#18181b] rounded-[2.5rem] p-7 border border-slate-200/80 dark:border-zinc-800 shadow-sm flex flex-col justify-between">
-           <div className="flex justify-between items-center mb-5">
+        <div className="lg:col-span-8 bg-white dark:bg-[#18181b] rounded-[2rem] md:rounded-[2.5rem] p-5 sm:p-7 border border-slate-200/80 dark:border-zinc-800 shadow-sm flex flex-col justify-between">
+           <div className="flex justify-between items-center mb-4 sm:mb-5">
              <h2 className="text-base font-display font-bold text-slate-900 dark:text-white">
                Tasks in process ({recentTasks.length})
              </h2>

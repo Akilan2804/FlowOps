@@ -186,7 +186,7 @@ export const SettingsPage: React.FC = () => {
 
       {/* APPEARANCE */}
       <Section title="Appearance" subtitle="Visual theme and display preferences" icon={<Palette className="w-4 h-4" />}>
-        <div className="grid grid-cols-2 gap-4 mb-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-5">
           <div
             onClick={() => handleThemeChange('light')}
             className={`p-4 rounded-2xl border-2 flex items-center gap-3 cursor-pointer transition-all ${

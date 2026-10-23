@@ -57,35 +57,37 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
         </div>
 
         {/* Right Controls Island */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button 
             onClick={() => navigate('/tasks')}
-            className="hidden sm:flex items-center gap-2 bg-[#e50914] hover:bg-[#c50711] text-white px-4 py-2 rounded-full text-[13px] font-semibold shadow-md shadow-[#e50914]/25 transition-all hover:scale-[1.02] active:scale-[0.98]"
+            className="flex items-center gap-1.5 bg-[#e50914] hover:bg-[#c50711] text-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-[13px] font-semibold shadow-md shadow-[#e50914]/25 transition-all hover:scale-[1.02] active:scale-[0.98] shrink-0"
+            title="Create Task"
           >
-            <Plus className="w-4 h-4" /> Create
+            <Plus className="w-4 h-4 shrink-0" />
+            <span className="hidden sm:inline">Create</span>
           </button>
 
           <button 
             onClick={() => setIsSearchOpen(true)}
-            className="w-9 h-9 bg-white dark:bg-slate-700 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-200 shadow-sm hover:shadow-[0_4px_15px_rgba(229,9,20,0.15)] hover:text-[#e50914] transition-all cursor-pointer"
+            className="w-8 h-8 sm:w-9 sm:h-9 bg-white dark:bg-slate-700 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-200 shadow-sm hover:shadow-[0_4px_15px_rgba(229,9,20,0.15)] hover:text-[#e50914] transition-all cursor-pointer shrink-0"
             title="Search FlowOps"
           >
             <Search className="w-4 h-4" strokeWidth={2.5} />
           </button>
 
-          <div className="bg-white dark:bg-slate-700 rounded-full shadow-sm flex items-center justify-center">
+          <div className="bg-white dark:bg-slate-700 rounded-full shadow-sm flex items-center justify-center shrink-0">
              <NotificationCenter />
           </div>
 
           <div 
-            className="w-9 h-9 rounded-full bg-slate-200 overflow-hidden border-2 border-white dark:border-zinc-700 shadow-sm cursor-pointer" 
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-slate-200 overflow-hidden border-2 border-white dark:border-zinc-700 shadow-sm cursor-pointer shrink-0" 
             onClick={() => navigate('/profile')}
             title="User profile"
           >
             {user?.avatarUrl ? (
               <img src={user.avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
             ) : (
-              <div className="w-full h-full flex items-center justify-center bg-[#e50914] text-white text-sm font-bold shadow-sm">
+              <div className="w-full h-full flex items-center justify-center bg-[#e50914] text-white text-xs sm:text-sm font-bold shadow-sm">
                 {user?.fullName?.charAt(0) || 'U'}
               </div>
             )}
@@ -95,8 +97,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
 
       {/* Global Search Modal */}
       {isSearchOpen && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="w-full max-w-xl bg-white dark:bg-slate-800 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+        <div className="fixed inset-0 z-[70] flex items-start justify-center pt-16 sm:pt-20 px-3 sm:px-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="w-full max-w-xl bg-white dark:bg-slate-800 rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
             <div className="flex items-center px-6 py-4 border-b border-slate-100 gap-3">
               <Search className="w-5 h-5 text-slate-400" />
               <input

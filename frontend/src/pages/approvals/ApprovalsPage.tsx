@@ -79,13 +79,14 @@ export const ApprovalsPage: React.FC = () => {
               </div>
 
               {req.status === 'PENDING' && (
-                <div className="flex items-center gap-3 shrink-0">
+                <div className="flex items-center gap-2 sm:gap-3 shrink-0 w-full sm:w-auto">
                   <Button
                     size="sm"
                     variant="outline"
                     icon={<XCircle className="w-4 h-4 text-red-500" />}
                     isLoading={actionLoading}
                     onClick={() => handleReview(req.id, 'REJECTED')}
+                    className="flex-1 sm:flex-initial justify-center"
                   >
                     Reject
                   </Button>
@@ -95,6 +96,7 @@ export const ApprovalsPage: React.FC = () => {
                     icon={<CheckCircle className="w-4 h-4" />}
                     isLoading={actionLoading}
                     onClick={() => handleReview(req.id, 'APPROVED')}
+                    className="flex-1 sm:flex-initial justify-center"
                   >
                     Approve
                   </Button>

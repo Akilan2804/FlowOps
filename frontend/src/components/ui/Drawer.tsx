@@ -31,22 +31,23 @@ export const Drawer: React.FC<DrawerProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden">
-      <div className="fixed inset-0 bg-slate-900/20 backdrop-blur-sm transition-opacity" onClick={onClose} />
-      <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-        <div className="w-screen max-w-md md:max-w-xl bg-white shadow-2xl rounded-l-[2rem] border-l border-slate-200/60 flex flex-col">
+    <div className="fixed inset-0 z-[70] overflow-hidden">
+      <div className="fixed inset-0 bg-slate-900/30 backdrop-blur-xs transition-opacity" onClick={onClose} />
+      <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 sm:pl-10">
+        <div className="w-screen max-w-full sm:max-w-md md:max-w-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xl rounded-none sm:rounded-l-[2rem] border-l border-slate-200/60 dark:border-zinc-800 flex flex-col">
           {title && (
-            <div className="flex items-center justify-between p-6 border-b border-slate-100">
-              <h3 className="text-lg font-display font-bold text-slate-900">{title}</h3>
+            <div className="flex items-center justify-between p-4 sm:p-6 border-b border-slate-100 dark:border-zinc-800">
+              <h3 className="text-base sm:text-lg font-display font-bold text-slate-900 dark:text-white">{title}</h3>
               <button
                 onClick={onClose}
-                className="text-slate-400 hover:text-slate-700 p-2 rounded-full hover:bg-slate-100 transition-colors"
+                className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-2 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors"
+                aria-label="Close"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
           )}
-          <div className="flex-1 overflow-y-auto p-6">
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6">
             {children}
           </div>
         </div>

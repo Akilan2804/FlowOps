@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { api } from '../../services/api';
 import { Task, Project, User } from '../../types';
 import { Card } from '../../components/ui/Card';
@@ -44,11 +44,7 @@ export const TasksPage: React.FC = () => {
   const [bulkStatus, setBulkStatus] = useState<string>('');
   const [bulkLoading, setBulkLoading] = useState(false);
 
-  useEffect(() => {
-    loadData();
-  }, [search, statusFilter]);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       setLoading(true);
       const [tasksRes, projRes, usersRes] = await Promise.all([
@@ -64,7 +60,14 @@ export const TasksPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [search]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadData();
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [loadData]);
 
   const handleCreateTask = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -191,48 +194,66 @@ export const TasksPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* Responsive Header */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-display font-bold text-slate-900 dark:text-white">Task Management</h1>
-          <p className="text-sm text-slate-500">Manage, assign, and execute organizational tasks</p>
+          <h1 className="text-xl sm:text-2xl font-display font-bold text-slate-900 dark:text-white">Task Management</h1>
+          <p className="text-xs sm:text-sm text-slate-500">Manage, assign, and execute organizational tasks</p>
         </div>
-        <div className="flex items-center gap-2">
-          {/* Export Buttons */}
-          <Button
-            variant="outline"
-            icon={<Download className="w-4 h-4 text-emerald-600" />}
-            onClick={handleExportCSV}
-            title="Export tasks to CSV"
-          >
-            Export CSV
-          </Button>
-          <Button
-            variant="outline"
-            icon={<FileSpreadsheet className="w-4 h-4 text-[#e50914]" />}
-            onClick={handleExportPDF}
-            title="Export tasks to PDF"
-          >
-            Export PDF
-          </Button>
 
-          {/* View Toggle */}
-          <div className="flex items-center bg-slate-100/80 dark:bg-slate-800 rounded-xl p-1 gap-1 border border-slate-200/50 dark:border-slate-700">
-            <button
-              onClick={() => setViewMode('kanban')}
-              className={`p-2 rounded-lg transition-all ${viewMode === 'kanban' ? 'bg-white dark:bg-slate-700 shadow-sm text-slate-900 dark:text-white font-medium' : 'text-slate-400 hover:text-slate-700'}`}
-              title="Kanban view"
-            >
-              <LayoutGrid className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => setViewMode('list')}
-              className={`p-2 rounded-lg transition-all ${viewMode === 'list' ? 'bg-white dark:bg-slate-700 shadow-sm text-slate-900 dark:text-white font-medium' : 'text-slate-400 hover:text-slate-700'}`}
-              title="List view"
-            >
-              <List className="w-4 h-4" />
-            </button>
+        {/* Action Controls */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-2">
+          {/* Secondary Controls: View Toggle + Export Buttons */}
+          <div className="flex items-center justify-between sm:justify-end gap-2">
+            {/* View Toggle */}
+            <div className="flex items-center bg-slate-100/80 dark:bg-slate-800 rounded-xl p-1 gap-1 border border-slate-200/50 dark:border-slate-700 shrink-0">
+              <button
+                onClick={() => setViewMode('kanban')}
+                className={`p-2 rounded-lg transition-all ${viewMode === 'kanban' ? 'bg-white dark:bg-slate-700 shadow-xs text-slate-900 dark:text-white font-medium' : 'text-slate-400 hover:text-slate-700'}`}
+                title="Kanban view"
+              >
+                <LayoutGrid className="w-4 h-4 shrink-0" />
+              </button>
+              <button
+                onClick={() => setViewMode('list')}
+                className={`p-2 rounded-lg transition-all ${viewMode === 'list' ? 'bg-white dark:bg-slate-700 shadow-xs text-slate-900 dark:text-white font-medium' : 'text-slate-400 hover:text-slate-700'}`}
+                title="List view"
+              >
+                <List className="w-4 h-4 shrink-0" />
+              </button>
+            </div>
+
+            {/* Export Buttons */}
+            <div className="flex items-center gap-1.5 shrink-0">
+              <Button
+                variant="outline"
+                size="sm"
+                icon={<Download className="w-4 h-4 text-emerald-600 shrink-0" />}
+                onClick={handleExportCSV}
+                title="Export tasks to CSV"
+                className="px-3 py-1.5"
+              >
+                <span className="hidden sm:inline">Export </span>CSV
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                icon={<FileSpreadsheet className="w-4 h-4 text-[#e50914] shrink-0" />}
+                onClick={handleExportPDF}
+                title="Export tasks to PDF"
+                className="px-3 py-1.5"
+              >
+                <span className="hidden sm:inline">Export </span>PDF
+              </Button>
+            </div>
           </div>
-          <Button icon={<Plus className="w-4 h-4" />} onClick={() => { resetForm(); setIsModalOpen(true); }}>
+
+          {/* Primary Create Task Button - full width on mobile, auto on desktop */}
+          <Button 
+            icon={<Plus className="w-4 h-4 shrink-0" />} 
+            onClick={() => { resetForm(); setIsModalOpen(true); }}
+            className="w-full sm:w-auto justify-center shadow-md shadow-[#e50914]/20"
+          >
             Create Task
           </Button>
         </div>
@@ -369,7 +390,7 @@ export const TasksPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex items-center gap-6 text-xs text-slate-500 shrink-0">
+              <div className="flex flex-wrap items-center gap-3 sm:gap-6 text-xs text-slate-500 shrink-0 mt-2 sm:mt-0">
                 <div className="flex items-center gap-1.5">
                   <Calendar className="w-3.5 h-3.5 text-slate-400" />
                   <span>{t.dueDate || 'No due date'}</span>

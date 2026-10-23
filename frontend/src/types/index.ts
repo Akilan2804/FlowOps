@@ -40,6 +40,7 @@ export interface Project {
   progress: number;
   activeTasks: number;
   completedTasks: number;
+  totalTasks?: number;
   members?: User[];
   createdAt: string;
 }

@@ -94,15 +94,16 @@ export const ProjectsPage: React.FC = () => {
   const handleExportCSV = () => {
     const headers = ['Project Name', 'Status', 'Manager', 'Start Date', 'End Date', 'Total Tasks', 'Completed Tasks', 'Progress %'];
     const rows = projects.map(p => {
-      const progress = p.totalTasks > 0 ? Math.round((p.completedTasks / p.totalTasks) * 100) : 0;
+      const total = p.totalTasks ?? ((p.activeTasks || 0) + (p.completedTasks || 0));
+      const progress = total > 0 ? Math.round(((p.completedTasks || 0) / total) * 100) : (p.progress ?? 0);
       return [
         p.name,
         p.status,
         p.managerName || 'Unassigned',
         p.startDate || '—',
         p.endDate || '—',
-        p.totalTasks,
-        p.completedTasks,
+        total,
+        p.completedTasks || 0,
         `${progress}%`,
       ];
     });
@@ -112,7 +113,8 @@ export const ProjectsPage: React.FC = () => {
   const handleExportPDF = () => {
     const headers = ['Project Name', 'Status', 'Manager', 'Start Date', 'End Date', 'Progress'];
     const rows = projects.map(p => {
-      const progress = p.totalTasks > 0 ? `${Math.round((p.completedTasks / p.totalTasks) * 100)}%` : '0%';
+      const total = p.totalTasks ?? ((p.activeTasks || 0) + (p.completedTasks || 0));
+      const progress = total > 0 ? `${Math.round(((p.completedTasks || 0) / total) * 100)}%` : `${p.progress ?? 0}%`;
       return [
         p.name,
         p.status,
@@ -133,29 +135,39 @@ export const ProjectsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-display font-bold text-slate-900 dark:text-white">Projects</h1>
-          <p className="text-sm text-slate-500">Track and manage company initiatives</p>
+          <h1 className="text-xl sm:text-2xl font-display font-bold text-slate-900 dark:text-white">Projects</h1>
+          <p className="text-xs sm:text-sm text-slate-500">Track and manage company initiatives</p>
         </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            icon={<Download className="w-4 h-4 text-emerald-600" />}
-            onClick={handleExportCSV}
-            title="Export projects to CSV spreadsheet"
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-2">
+          <div className="flex items-center justify-end gap-1.5 shrink-0">
+            <Button
+              variant="outline"
+              size="sm"
+              icon={<Download className="w-4 h-4 text-emerald-600 shrink-0" />}
+              onClick={handleExportCSV}
+              title="Export projects to CSV spreadsheet"
+              className="px-3 py-1.5"
+            >
+              <span className="hidden sm:inline">Export </span>CSV
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              icon={<FileSpreadsheet className="w-4 h-4 text-[#e50914] shrink-0" />}
+              onClick={handleExportPDF}
+              title="Generate executive PDF report"
+              className="px-3 py-1.5"
+            >
+              <span className="hidden sm:inline">Export </span>PDF
+            </Button>
+          </div>
+          <Button 
+            icon={<Plus className="w-4 h-4 shrink-0" />} 
+            onClick={() => { resetForm(); setIsModalOpen(true); }}
+            className="w-full sm:w-auto justify-center shadow-md shadow-[#e50914]/20"
           >
-            Export CSV
-          </Button>
-          <Button
-            variant="outline"
-            icon={<FileSpreadsheet className="w-4 h-4 text-[#e50914]" />}
-            onClick={handleExportPDF}
-            title="Generate executive PDF report"
-          >
-            Export PDF
-          </Button>
-          <Button icon={<Plus className="w-4 h-4" />} onClick={() => { resetForm(); setIsModalOpen(true); }}>
             Create Project
           </Button>
         </div>

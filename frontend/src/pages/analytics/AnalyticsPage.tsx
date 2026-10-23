@@ -108,12 +108,12 @@ export const AnalyticsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-2xl font-display font-bold text-slate-900">Performance Analytics</h1>
-          <p className="text-sm text-slate-500">Data-driven operational metrics and team productivity insights</p>
+          <h1 className="text-xl sm:text-2xl font-display font-bold text-slate-900 dark:text-white">Performance Analytics</h1>
+          <p className="text-xs sm:text-sm text-slate-500">Data-driven operational metrics and team productivity insights</p>
         </div>
-        <div className="text-xs bg-slate-900 text-white font-bold px-3 py-1.5 rounded-full shadow-xs">
+        <div className="self-start sm:self-auto text-xs bg-slate-900 text-white font-bold px-3 py-1.5 rounded-full shadow-xs">
           ● Live Data
         </div>
       </div>

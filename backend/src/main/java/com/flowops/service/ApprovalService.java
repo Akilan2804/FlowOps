@@ -3,7 +3,6 @@ package com.flowops.service;
 import com.flowops.dto.ApprovalRequestDto;
 import com.flowops.dto.ReviewApprovalRequest;
 import com.flowops.entity.ApprovalRequest;
-import com.flowops.entity.ApprovalStatus;
 import com.flowops.entity.User;
 import com.flowops.exception.ResourceNotFoundException;
 import com.flowops.repository.ApprovalRequestRepository;

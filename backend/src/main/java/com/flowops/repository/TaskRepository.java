@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -50,4 +51,14 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
 
     @Query("SELECT t.priority, COUNT(t) FROM Task t WHERE t.organization.id = :orgId GROUP BY t.priority")
     List<Object[]> countByPriorityGrouped(@Param("orgId") UUID orgId);
+
+    long countByOrganizationIdAndStatusAndDueDateBetween(
+            UUID organizationId, Task.TaskStatus status, LocalDate dueDateStart, LocalDate dueDateEnd);
+
+    @Query("SELECT COUNT(t) FROM Task t WHERE t.organization.id = :orgId " +
+           "AND t.createdAt >= :start AND t.createdAt < :end")
+    long countByOrganizationIdAndCreatedAtBetween(
+            @Param("orgId") UUID orgId,
+            @Param("start") OffsetDateTime start,
+            @Param("end") OffsetDateTime end);
 }

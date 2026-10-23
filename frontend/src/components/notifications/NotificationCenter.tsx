@@ -24,12 +24,24 @@ export const NotificationCenter: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [pulse, setPulse] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
+  const prevCountRef = useRef<number | null>(null);
+
+  const ringBell = () => {
+    setPulse(true);
+    soundService.playNotificationChime();
+    setTimeout(() => setPulse(false), 2400);
+  };
 
   // Fetch unread count on mount and every 30s
   const fetchUnreadCount = async () => {
     try {
       const res = await api.get<{ unreadCount: number }>('/notifications/unread-count');
-      setUnreadCount(res.data.unreadCount);
+      const count = res.data.unreadCount;
+      if (prevCountRef.current !== null && count > prevCountRef.current) {
+        ringBell();
+      }
+      prevCountRef.current = count;
+      setUnreadCount(count);
     } catch (e) { /* silent */ }
   };
 
@@ -63,11 +75,9 @@ export const NotificationCenter: React.FC = () => {
           filter: `user_id=eq.${supabaseUser.id}`,
         },
         (payload) => {
-          // New notification arrived — pulse the bell, play audio chime, and update count
+          // New notification arrived — ring the bell, play audio chime, and update count
           setUnreadCount(prev => prev + 1);
-          setPulse(true);
-          soundService.playNotificationChime();
-          setTimeout(() => setPulse(false), 2000);
+          ringBell();
           // If panel is open, prepend the new notification
           if (isOpen) {
             const newNotif = payload.new as Notification;
@@ -117,16 +127,27 @@ export const NotificationCenter: React.FC = () => {
       {/* Bell Button */}
       <button
         onClick={handleToggle}
-        className={`relative p-2.5 rounded-full transition-all focus:outline-none ${
+        className={`group relative p-2.5 rounded-full transition-all focus:outline-none ${
           isOpen
-            ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'
+            ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-md'
             : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white'
         }`}
         aria-label="Notifications"
+        title="Notifications"
       >
-        <Bell className={`w-5 h-5 ${pulse ? 'animate-bounce' : ''}`} />
+        <Bell
+          className={`w-5 h-5 transition-colors ${
+            pulse
+              ? 'animate-bell-ring text-amber-500 dark:text-amber-400'
+              : 'group-hover:animate-bell-ring-once'
+          }`}
+        />
         {unreadCount > 0 && (
-          <span className={`absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[10px] font-bold text-white ${pulse ? 'animate-ping' : ''}`}>
+          <span
+            className={`absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-[#e50914] text-[10px] font-bold text-white shadow-sm ${
+              pulse ? 'animate-bounce ring-2 ring-rose-400' : ''
+            }`}
+          >
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -134,7 +155,7 @@ export const NotificationCenter: React.FC = () => {
 
       {/* Dropdown Panel */}
       {isOpen && (
-        <div className="absolute right-0 mt-3 w-80 sm:w-96 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200/80 dark:border-slate-700 z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="fixed inset-x-3 top-16 sm:absolute sm:inset-auto sm:right-0 sm:top-auto sm:mt-3 sm:w-96 max-w-sm sm:max-w-none mx-auto sm:mx-0 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200/80 dark:border-slate-700 z-[80] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
           {/* Header */}
           <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/80">
             <div className="flex items-center gap-2">

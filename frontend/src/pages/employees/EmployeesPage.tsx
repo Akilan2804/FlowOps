@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { api } from '../../services/api';
 import { User, Department } from '../../types';
 import { Card } from '../../components/ui/Card';
@@ -31,11 +31,7 @@ export const EmployeesPage: React.FC = () => {
   const [jobTitle, setJobTitle] = useState('');
   const [formLoading, setFormLoading] = useState(false);
 
-  useEffect(() => {
-    loadData();
-  }, [search]);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       setLoading(true);
       const [usersRes, deptsRes] = await Promise.all([
@@ -49,7 +45,14 @@ export const EmployeesPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [search]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadData();
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [loadData]);
 
   const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -128,12 +131,12 @@ export const EmployeesPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-2xl font-display font-bold text-slate-900">Employee Management</h1>
-          <p className="text-sm text-slate-500">Manage employee accounts, roles, and departments</p>
+          <h1 className="text-xl sm:text-2xl font-display font-bold text-slate-900">Employee Management</h1>
+          <p className="text-xs sm:text-sm text-slate-500">Manage employee accounts, roles, and departments</p>
         </div>
-        <Button icon={<UserPlus className="w-4 h-4" />} onClick={() => { resetForm(); setIsAddModalOpen(true); }}>
+        <Button icon={<UserPlus className="w-4 h-4 shrink-0" />} onClick={() => { resetForm(); setIsAddModalOpen(true); }} className="w-full sm:w-auto justify-center shadow-md shadow-[#e50914]/20">
           Add Employee
         </Button>
       </div>

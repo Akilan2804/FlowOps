@@ -114,12 +114,12 @@ export const LeavePage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-2xl font-display font-bold text-slate-900">Leave Management</h1>
-          <p className="text-sm text-slate-500">Submit and manage employee time-off requests</p>
+          <h1 className="text-xl sm:text-2xl font-display font-bold text-slate-900">Leave Management</h1>
+          <p className="text-xs sm:text-sm text-slate-500">Submit and manage employee time-off requests</p>
         </div>
-        <Button icon={<Plus className="w-4 h-4" />} onClick={() => { resetSubmitForm(); setIsSubmitModalOpen(true); }}>
+        <Button icon={<Plus className="w-4 h-4 shrink-0" />} onClick={() => { resetSubmitForm(); setIsSubmitModalOpen(true); }} className="w-full sm:w-auto justify-center shadow-md shadow-[#e50914]/20">
           Request Time Off
         </Button>
       </div>

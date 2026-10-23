@@ -213,13 +213,13 @@ export const LoginPage: React.FC = () => {
   return (
     <div className="auth-page-wrapper login-standalone">
       {/* Top Floating Brand Header */}
-      <div className="absolute top-6 left-7 sm:top-8 sm:left-10 z-20 flex items-center gap-2.5">
+      <div className="absolute top-4 left-5 sm:top-8 sm:left-10 z-20 flex items-center gap-2 sm:gap-2.5">
         <img 
           src="/logo.png" 
           alt="FlowOps Logo" 
-          className="w-8 h-8 object-contain drop-shadow" 
+          className="w-7 h-7 sm:w-8 sm:h-8 object-contain drop-shadow" 
         />
-        <span className="font-bold text-white text-lg tracking-tight">
+        <span className="font-bold text-white text-base sm:text-lg tracking-tight">
           Flow<span className="text-[#e50914]">Ops</span>
         </span>
       </div>

@@ -95,12 +95,12 @@ export const DepartmentsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-2xl font-display font-bold text-slate-900">Departments</h1>
-          <p className="text-sm text-slate-500">Organize your workforce into functional teams</p>
+          <h1 className="text-xl sm:text-2xl font-display font-bold text-slate-900">Departments</h1>
+          <p className="text-xs sm:text-sm text-slate-500">Organize your workforce into functional teams</p>
         </div>
-        <Button icon={<Plus className="w-4 h-4" />} onClick={openCreateModal}>
+        <Button icon={<Plus className="w-4 h-4 shrink-0" />} onClick={openCreateModal} className="w-full sm:w-auto justify-center shadow-md shadow-[#e50914]/20">
           Create Department
         </Button>
       </div>

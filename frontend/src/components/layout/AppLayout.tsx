@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
+import { SupportModal } from '../support/SupportModal';
 import { X } from 'lucide-react';
 
 export const AppLayout: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [supportOpen, setSupportOpen] = useState(false);
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-[#1b1b1b] md:p-4 lg:p-6 xl:p-8 overflow-hidden font-sans text-slate-900 dark:text-slate-100 selection:bg-[#e50914] selection:text-white relative">
@@ -23,7 +25,7 @@ export const AppLayout: React.FC = () => {
       */}
       <div className="
         relative z-10 w-full flex overflow-hidden
-        h-screen
+        h-[100dvh]
         md:h-[calc(100vh-2rem)] lg:h-[calc(100vh-3rem)] xl:h-[calc(100vh-4rem)]
         md:max-w-[1600px] md:mx-auto
         md:bg-[#fbfbfb] md:dark:bg-[#18181b]
@@ -36,7 +38,7 @@ export const AppLayout: React.FC = () => {
         
         {/* Sidebar — hidden on mobile, visible md+ */}
         <div className="hidden md:flex flex-col h-full shrink-0 w-[240px] border-r border-white/30 dark:border-white/10">
-          <Sidebar />
+          <Sidebar onOpenSupport={() => setSupportOpen(true)} />
         </div>
 
         {/* Mobile Sidebar Overlay */}
@@ -53,7 +55,14 @@ export const AppLayout: React.FC = () => {
               >
                 <X className="w-4 h-4" />
               </button>
-              <Sidebar onCloseMobile={() => setMobileMenuOpen(false)} />
+              <Sidebar 
+                onCloseMobile={() => setMobileMenuOpen(false)} 
+                onOpenSupport={() => {
+                  // Open modal FIRST, then close sidebar so modal isn't unmounted
+                  setSupportOpen(true);
+                  setTimeout(() => setMobileMenuOpen(false), 50);
+                }} 
+              />
             </div>
           </div>
         )}
@@ -68,6 +77,9 @@ export const AppLayout: React.FC = () => {
           </main>
         </div>
       </div>
+
+      {/* Global Help & Support Modal */}
+      <SupportModal isOpen={supportOpen} onClose={() => setSupportOpen(false)} />
     </div>
   );
 };
