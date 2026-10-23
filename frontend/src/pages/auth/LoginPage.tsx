@@ -458,18 +458,6 @@ export const LoginPage: React.FC = () => {
             <button type="submit" disabled={loading} className="auth-btn-primary">
               {loading ? 'Signing In...' : 'Sign In'}
             </button>
-
-            {/* Mobile-only toggle */}
-            <div className="mt-4 md:hidden text-xs text-gray-500">
-              Don't have an account?{' '}
-              <button
-                type="button"
-                onClick={switchToSignUp}
-                className="text-[#e50914] font-semibold underline"
-              >
-                Sign Up
-              </button>
-            </div>
           </form>
         </div>
 
