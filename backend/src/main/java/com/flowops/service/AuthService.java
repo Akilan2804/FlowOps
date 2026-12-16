@@ -41,39 +41,43 @@ public class AuthService {
                 });
             });
 
-            // Determine role: If provided in request, use it. Otherwise, first user is ADMIN, subsequent users are EMPLOYEE
-            User.Role role;
-            if (request.getRole() != null && !request.getRole().trim().isEmpty()) {
-                try {
-                    role = User.Role.valueOf(request.getRole().trim().toUpperCase());
-                } catch (IllegalArgumentException e) {
-                    role = User.Role.EMPLOYEE;
+            user = userRepository.findByEmailAndOrganizationId(request.getEmail(), org.getId()).orElse(null);
+
+            if (user == null) {
+                // Determine role: If provided in request, use it. Otherwise, first user is ADMIN, subsequent users are EMPLOYEE
+                User.Role role;
+                if (request.getRole() != null && !request.getRole().trim().isEmpty()) {
+                    try {
+                        role = User.Role.valueOf(request.getRole().trim().toUpperCase());
+                    } catch (IllegalArgumentException e) {
+                        role = User.Role.EMPLOYEE;
+                    }
+                } else {
+                    long userCount = userRepository.countByOrganizationId(org.getId());
+                    role = (userCount == 0) ? User.Role.ADMIN : User.Role.EMPLOYEE;
                 }
-            } else {
-                long userCount = userRepository.countByOrganizationId(org.getId());
-                role = (userCount == 0) ? User.Role.ADMIN : User.Role.EMPLOYEE;
+
+                user = User.builder()
+                        .id(request.getId())
+                        .organization(org)
+                        .email(request.getEmail())
+                        .fullName(request.getFullName() != null ? request.getFullName() : request.getEmail().split("@")[0])
+                        .avatarUrl(request.getAvatarUrl())
+                        .role(role)
+                        .status(User.UserStatus.ACTIVE)
+                        .build();
+
+                user = userRepository.save(user);
+
+                // Create default settings for new user
+                UserSettings settings = UserSettings.builder()
+                        .user(user)
+                        .theme("light")
+                        .build();
+                userSettingsRepository.save(settings);
+
+                activityLogService.logActivity(org, user, "USER", user.getId(), "USER_JOINED", "{\"message\": \"User joined organization\"}");
             }
-
-            user = User.builder()
-                    .id(request.getId())
-                    .organization(org)
-                    .email(request.getEmail())
-                    .fullName(request.getFullName() != null ? request.getFullName() : request.getEmail().split("@")[0])
-                    .avatarUrl(request.getAvatarUrl())
-                    .role(role)
-                    .status(User.UserStatus.ACTIVE)
-                    .build();
-
-            user = userRepository.save(user);
-
-            // Create default settings for new user
-            UserSettings settings = UserSettings.builder()
-                    .user(user)
-                    .theme("light")
-                    .build();
-            userSettingsRepository.save(settings);
-
-            activityLogService.logActivity(org, user, "USER", user.getId(), "USER_JOINED", "{\"message\": \"User joined organization\"}");
         } else {
             // Only update avatarUrl from OAuth (e.g. Google profile photo changes)
             // Do NOT overwrite fullName — the user may have changed it manually

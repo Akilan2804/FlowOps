@@ -39,6 +39,19 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
 
     long countByAssigneeIdAndStatus(UUID assigneeId, Task.TaskStatus status);
 
+    @Query("SELECT t FROM Task t WHERE t.organization.id = :orgId " +
+           "AND (:assigneeId IS NULL OR t.assignee.id = :assigneeId) " +
+           "AND (:projectId IS NULL OR t.project.id = :projectId) " +
+           "AND (:status IS NULL OR t.status = :status) " +
+           "AND (:search IS NULL OR :search = '' OR LOWER(t.title) LIKE LOWER(CONCAT('%', :search, '%')))")
+    Page<Task> findFiltered(
+            @Param("orgId") UUID orgId,
+            @Param("assigneeId") UUID assigneeId,
+            @Param("projectId") UUID projectId,
+            @Param("status") Task.TaskStatus status,
+            @Param("search") String search,
+            Pageable pageable);
+
     @Query("SELECT t FROM Task t WHERE t.organization.id = :orgId AND " +
            "LOWER(t.title) LIKE LOWER(CONCAT('%', :search, '%'))")
     Page<Task> searchByOrgId(@Param("orgId") UUID orgId, @Param("search") String search, Pageable pageable);

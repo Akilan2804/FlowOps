@@ -28,8 +28,9 @@ public class ActivityLogController {
     @GetMapping("/entity/{type}/{id}")
     public ResponseEntity<List<ActivityLogDto>> getEntityActivity(
             @PathVariable String type,
-            @PathVariable UUID id) {
-        List<ActivityLogDto> logs = activityLogService.getEntityActivity(type, id);
+            @PathVariable UUID id,
+            @AuthenticationPrincipal UserPrincipal userPrincipal) {
+        List<ActivityLogDto> logs = activityLogService.getEntityActivity(type, id, userPrincipal.getOrgId());
         return ResponseEntity.ok(logs);
     }
 }

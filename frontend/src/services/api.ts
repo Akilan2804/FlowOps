@@ -1,10 +1,15 @@
 import axios from 'axios';
 import { supabase } from './supabaseClient';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+const rawApiUrl = import.meta.env.VITE_API_URL || '/api';
+const API_BASE_URL =
+  rawApiUrl === 'https://flowops-backend.onrender.com/api'
+    ? 'https://flowops-backend-a0bl.onrender.com/api'
+    : rawApiUrl;
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
+  timeout: 65000,
   headers: {
     'Content-Type': 'application/json',
   },

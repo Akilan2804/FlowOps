@@ -16,6 +16,8 @@ public interface ActivityLogRepository extends JpaRepository<ActivityLog, UUID> 
 
     List<ActivityLog> findByEntityTypeAndEntityIdOrderByCreatedAtDesc(String entityType, UUID entityId);
 
+    List<ActivityLog> findByEntityTypeAndEntityIdAndOrganizationIdOrderByCreatedAtDesc(String entityType, UUID entityId, UUID orgId);
+
     Page<ActivityLog> findByUserIdOrderByCreatedAtDesc(UUID userId, Pageable pageable);
 
     List<ActivityLog> findTop10ByOrganizationIdOrderByCreatedAtDesc(UUID orgId);

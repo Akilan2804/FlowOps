@@ -8,8 +8,10 @@ import com.flowops.repository.OrganizationRepository;
 import com.flowops.repository.UserRepository;
 import com.flowops.security.UserPrincipal;
 import com.flowops.service.NotificationService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -35,8 +37,9 @@ public class SupportController {
     }
 
     @PostMapping("/ticket")
+    @Transactional
     public ResponseEntity<Map<String, String>> submitTicket(
-            @RequestBody SupportRequestDto request,
+            @Valid @RequestBody SupportRequestDto request,
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
 
         User sender = userRepository.findById(userPrincipal.getId())

@@ -3,7 +3,9 @@ package com.flowops.service;
 import com.flowops.dto.ApprovalRequestDto;
 import com.flowops.dto.ReviewApprovalRequest;
 import com.flowops.entity.ApprovalRequest;
+import com.flowops.entity.ApprovalStatus;
 import com.flowops.entity.User;
+import com.flowops.exception.BadRequestException;
 import com.flowops.exception.ResourceNotFoundException;
 import com.flowops.repository.ApprovalRequestRepository;
 import lombok.RequiredArgsConstructor;
@@ -38,8 +40,16 @@ public class ApprovalService {
 
     @Transactional
     public ApprovalRequestDto reviewApproval(UUID id, ReviewApprovalRequest review, UUID orgId, User reviewer) {
+        if (review.getStatus() == ApprovalStatus.PENDING) {
+            throw new BadRequestException("Review status must be APPROVED or REJECTED");
+        }
+
         ApprovalRequest req = approvalRequestRepository.findByIdAndOrganizationId(id, orgId)
                 .orElseThrow(() -> new ResourceNotFoundException("Approval request not found"));
+
+        if (req.getStatus() != ApprovalStatus.PENDING) {
+            throw new BadRequestException("Approval request has already been reviewed");
+        }
 
         req.setStatus(review.getStatus());
         req.setApprover(reviewer);

@@ -7,6 +7,7 @@ import com.flowops.entity.ApprovalStatus;
 import com.flowops.entity.LeaveRequest;
 import com.flowops.entity.Organization;
 import com.flowops.entity.User;
+import com.flowops.exception.BadRequestException;
 import com.flowops.exception.ResourceNotFoundException;
 import com.flowops.repository.LeaveRequestRepository;
 import com.flowops.repository.OrganizationRepository;
@@ -48,6 +49,10 @@ public class LeaveRequestService {
 
     @Transactional
     public LeaveRequestDto submitLeaveRequest(CreateLeaveRequest request, UUID orgId, User currentUser) {
+        if (request.getEndDate().isBefore(request.getStartDate())) {
+            throw new BadRequestException("End date cannot be before start date");
+        }
+
         Organization org = organizationRepository.findById(orgId)
                 .orElseThrow(() -> new ResourceNotFoundException("Organization not found"));
 
@@ -64,11 +69,14 @@ public class LeaveRequestService {
         leaveReq = leaveRequestRepository.save(leaveReq);
 
         // Notify managers and admins in-app
-        List<User> managers = userRepository.findByOrganizationIdAndRole(orgId, User.Role.MANAGER);
-        for (User manager : managers) {
-            notificationService.createNotification(manager, org, "LEAVE_SUBMITTED",
-                    "Leave Request Submitted", currentUser.getFullName() + " requested " + request.getLeaveType() + " leave",
-                    "{\"leaveId\":\"" + leaveReq.getId() + "\"}");
+        List<User> reviewers = new java.util.ArrayList<>(userRepository.findByOrganizationIdAndRole(orgId, User.Role.MANAGER));
+        reviewers.addAll(userRepository.findByOrganizationIdAndRole(orgId, User.Role.ADMIN));
+        for (User reviewer : reviewers) {
+            if (!reviewer.getId().equals(currentUser.getId())) {
+                notificationService.createNotification(reviewer, org, "LEAVE_SUBMITTED",
+                        "Leave Request Submitted", currentUser.getFullName() + " requested " + request.getLeaveType() + " leave",
+                        "{\"leaveId\":\"" + leaveReq.getId() + "\"}");
+            }
         }
 
         activityLogService.logActivity(org, currentUser, "LEAVE", leaveReq.getId(), "LEAVE_SUBMITTED",
@@ -88,8 +96,16 @@ public class LeaveRequestService {
 
     @Transactional
     public LeaveRequestDto reviewLeaveRequest(UUID id, ReviewLeaveRequest review, UUID orgId, User reviewer) {
+        if (review.getStatus() == ApprovalStatus.PENDING) {
+            throw new BadRequestException("Review status must be APPROVED or REJECTED");
+        }
+
         LeaveRequest req = leaveRequestRepository.findByIdAndOrganizationId(id, orgId)
                 .orElseThrow(() -> new ResourceNotFoundException("Leave request not found"));
+
+        if (req.getStatus() != ApprovalStatus.PENDING) {
+            throw new BadRequestException("Leave request has already been reviewed");
+        }
 
         req.setStatus(review.getStatus());
         req.setApprover(reviewer);

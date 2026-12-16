@@ -34,6 +34,7 @@ public interface ProjectRepository extends JpaRepository<Project, UUID> {
     List<Project> findProjectsByMemberId(@Param("userId") UUID userId);
 
     @Query("SELECT p FROM Project p WHERE p.organization.id = :orgId AND " +
-           "(p.manager.id = :userId OR p.id IN (SELECT pm.project.id FROM ProjectMember pm WHERE pm.user.id = :userId))")
-    Page<Project> findByOrgIdAndUserId(@Param("orgId") UUID orgId, @Param("userId") UUID userId, Pageable pageable);
+           "(p.manager.id = :userId OR p.id IN (SELECT pm.project.id FROM ProjectMember pm WHERE pm.user.id = :userId)) " +
+           "AND (:search IS NULL OR :search = '' OR LOWER(p.name) LIKE LOWER(CONCAT('%', :search, '%')))")
+    Page<Project> findByOrgIdAndUserId(@Param("orgId") UUID orgId, @Param("userId") UUID userId, @Param("search") String search, Pageable pageable);
 }

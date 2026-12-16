@@ -3,6 +3,7 @@ package com.flowops.controller;
 import com.flowops.dto.UserSettingsDto;
 import com.flowops.security.UserPrincipal;
 import com.flowops.service.ProfileService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -27,7 +28,7 @@ public class SettingsController {
 
     @PutMapping
     public ResponseEntity<UserSettingsDto> updateSettings(
-            @RequestBody UserSettingsDto request,
+            @Valid @RequestBody UserSettingsDto request,
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
         UserSettingsDto settings = profileService.updateSettings(userPrincipal.getId(), request);
         return ResponseEntity.ok(settings);

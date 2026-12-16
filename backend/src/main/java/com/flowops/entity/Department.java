@@ -26,6 +26,7 @@ public class Department {
     @Column(nullable = false)
     private String name;
 
+    @Column(columnDefinition = "text")
     private String description;
 
     @ManyToOne(fetch = FetchType.LAZY)

@@ -3,6 +3,7 @@ package com.flowops.controller;
 import com.flowops.dto.ApprovalRequestDto;
 import com.flowops.dto.ReviewApprovalRequest;
 import com.flowops.entity.User;
+import com.flowops.exception.ResourceNotFoundException;
 import com.flowops.repository.UserRepository;
 import com.flowops.security.UserPrincipal;
 import com.flowops.service.ApprovalService;
@@ -35,7 +36,8 @@ public class ApprovalController {
             @AuthenticationPrincipal UserPrincipal userPrincipal,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        User currentUser = userRepository.findById(userPrincipal.getId()).orElseThrow();
+        User currentUser = userRepository.findById(userPrincipal.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         Page<ApprovalRequestDto> pageResult = approvalService.getApprovals(userPrincipal.getOrgId(), currentUser, page,
                 size);
         return ResponseEntity.ok(pageResult);
@@ -47,7 +49,8 @@ public class ApprovalController {
             @PathVariable UUID id,
             @Valid @RequestBody ReviewApprovalRequest review,
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
-        User currentUser = userRepository.findById(userPrincipal.getId()).orElseThrow();
+        User currentUser = userRepository.findById(userPrincipal.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         ApprovalRequestDto req = approvalService.reviewApproval(id, review, userPrincipal.getOrgId(), currentUser);
         return ResponseEntity.ok(req);
     }

@@ -7,6 +7,7 @@ import com.flowops.dto.TaskDto;
 import com.flowops.dto.UpdateTaskRequest;
 import com.flowops.entity.Task;
 import com.flowops.entity.User;
+import com.flowops.exception.BadRequestException;
 import com.flowops.exception.ResourceNotFoundException;
 import com.flowops.repository.UserRepository;
 import com.flowops.security.UserPrincipal;
@@ -55,8 +56,10 @@ public class TaskController {
     }
 
     @GetMapping("/project/{projectId}")
-    public ResponseEntity<List<TaskDto>> getTasksByProject(@PathVariable UUID projectId) {
-        List<TaskDto> tasks = taskService.getTasksByProjectId(projectId);
+    public ResponseEntity<List<TaskDto>> getTasksByProject(
+            @PathVariable UUID projectId,
+            @AuthenticationPrincipal UserPrincipal userPrincipal) {
+        List<TaskDto> tasks = taskService.getTasksByProjectId(projectId, userPrincipal.getOrgId());
         return ResponseEntity.ok(tasks);
     }
 
@@ -83,7 +86,7 @@ public class TaskController {
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public ResponseEntity<TaskDto> updateTask(
             @PathVariable UUID id,
-            @RequestBody UpdateTaskRequest request,
+            @Valid @RequestBody UpdateTaskRequest request,
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
         User currentUser = userRepository.findById(userPrincipal.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
@@ -96,9 +99,18 @@ public class TaskController {
             @PathVariable UUID id,
             @RequestBody Map<String, String> statusBody,
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
+        String rawStatus = statusBody != null ? statusBody.get("status") : null;
+        if (rawStatus == null || rawStatus.isBlank()) {
+            throw new BadRequestException("Status is required");
+        }
+        Task.TaskStatus status;
+        try {
+            status = Task.TaskStatus.valueOf(rawStatus.trim().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new BadRequestException("Invalid task status: " + rawStatus);
+        }
         User currentUser = userRepository.findById(userPrincipal.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
-        Task.TaskStatus status = Task.TaskStatus.valueOf(statusBody.get("status"));
         TaskDto task = taskService.updateTaskStatus(id, status, userPrincipal.getOrgId(), currentUser);
         return ResponseEntity.ok(task);
     }
@@ -116,8 +128,10 @@ public class TaskController {
 
     // Task Comments
     @GetMapping("/{id}/comments")
-    public ResponseEntity<List<CommentDto>> getTaskComments(@PathVariable UUID id) {
-        List<CommentDto> comments = taskService.getTaskComments(id);
+    public ResponseEntity<List<CommentDto>> getTaskComments(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal UserPrincipal userPrincipal) {
+        List<CommentDto> comments = taskService.getTaskComments(id, userPrincipal.getOrgId());
         return ResponseEntity.ok(comments);
     }
 
@@ -128,7 +142,7 @@ public class TaskController {
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
         User currentUser = userRepository.findById(userPrincipal.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
-        CommentDto comment = taskService.addComment(id, request, currentUser);
+        CommentDto comment = taskService.addComment(id, request, userPrincipal.getOrgId(), currentUser);
         return ResponseEntity.ok(comment);
     }
 }

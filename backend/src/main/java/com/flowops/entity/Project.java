@@ -27,6 +27,7 @@ public class Project {
     @Column(nullable = false)
     private String name;
 
+    @Column(columnDefinition = "text")
     private String description;
 
     @Column(nullable = false)

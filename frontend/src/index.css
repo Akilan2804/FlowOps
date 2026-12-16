@@ -172,13 +172,6 @@ main, .overflow-y-auto {
   color: #9ca3af !important;
 }
 
-.login-standalone .social-btn,
-.auth-page-wrapper .auth-social-icon {
-  background-color: #ffffff !important;
-  color: #1e293b !important;
-  border-color: #e5e7eb !important;
-}
-
 /* Dividers */
 .dark .divide-slate-100 > * + * {
   border-color: #334155 !important;

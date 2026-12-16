@@ -74,7 +74,7 @@ public class UserController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<UserDto> updateUser(
             @PathVariable UUID id,
-            @RequestBody UpdateUserRequest request,
+            @Valid @RequestBody UpdateUserRequest request,
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
         User currentUser = userRepository.findById(userPrincipal.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
@@ -87,7 +87,8 @@ public class UserController {
     public ResponseEntity<Void> deleteUser(
             @PathVariable UUID id,
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
-        User currentUser = userRepository.findById(userPrincipal.getId()).orElseThrow();
+        User currentUser = userRepository.findById(userPrincipal.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         userService.deleteUser(id, userPrincipal.getOrgId(), currentUser);
         return ResponseEntity.noContent().build();
     }

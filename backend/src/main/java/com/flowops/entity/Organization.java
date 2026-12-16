@@ -27,7 +27,7 @@ public class Organization {
     @Column(nullable = false, unique = true)
     private String slug;
 
-    @Column(name = "logo_url")
+    @Column(name = "logo_url", length = 500)
     private String logoUrl;
 
     @JdbcTypeCode(SqlTypes.JSON)

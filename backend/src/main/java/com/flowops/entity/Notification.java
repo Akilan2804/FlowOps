@@ -31,7 +31,7 @@ public class Notification {
     @Column(nullable = false)
     private String type;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 500)
     private String title;
 
     @Column(columnDefinition = "text")

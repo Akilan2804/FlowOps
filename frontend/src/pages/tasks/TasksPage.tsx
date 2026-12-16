@@ -122,7 +122,7 @@ export const TasksPage: React.FC = () => {
     setBulkLoading(true);
     try {
       await Promise.all(
-        Array.from(selectedIds).map(id => api.put(`/tasks/${id}/status`, { status: bulkStatus }))
+        Array.from(selectedIds).map(id => api.patch(`/tasks/${id}/status`, { status: bulkStatus }))
       );
       setSelectedIds(new Set());
       setBulkStatus('');

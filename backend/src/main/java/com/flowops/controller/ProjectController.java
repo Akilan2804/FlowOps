@@ -69,7 +69,7 @@ public class ProjectController {
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public ResponseEntity<ProjectDto> updateProject(
             @PathVariable UUID id,
-            @RequestBody UpdateProjectRequest request,
+            @Valid @RequestBody UpdateProjectRequest request,
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
         User currentUser = userRepository.findById(userPrincipal.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
@@ -106,7 +106,8 @@ public class ProjectController {
             @PathVariable UUID id,
             @PathVariable UUID userId,
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
-        User currentUser = userRepository.findById(userPrincipal.getId()).orElseThrow();
+        User currentUser = userRepository.findById(userPrincipal.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         projectService.removeMember(id, userId, userPrincipal.getOrgId(), currentUser);
         return ResponseEntity.noContent().build();
     }

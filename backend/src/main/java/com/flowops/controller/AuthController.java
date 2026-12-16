@@ -1,17 +1,18 @@
 package com.flowops.controller;
 
 import com.flowops.dto.AuthSyncRequest;
-import com.flowops.dto.LoginRequest;
 import com.flowops.dto.UserDto;
-import com.flowops.entity.User;
-import com.flowops.exception.ResourceNotFoundException;
-import com.flowops.repository.UserRepository;
+import com.flowops.exception.UnauthorizedException;
 import com.flowops.security.JwtTokenProvider;
 import com.flowops.security.UserPrincipal;
 import com.flowops.service.AuthService;
+import io.jsonwebtoken.Claims;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -27,22 +28,33 @@ public class AuthController {
 
     private final AuthService authService;
     private final JwtTokenProvider tokenProvider;
-    private final UserRepository userRepository;
 
-    @PostMapping("/sync")
-    public ResponseEntity<UserDto> syncUser(@RequestBody AuthSyncRequest request) {
-        UserDto user = authService.syncUser(request);
-        return ResponseEntity.ok(user);
+    @GetMapping("/health")
+    public ResponseEntity<Map<String, String>> health() {
+        return ResponseEntity.ok(Map.of("status", "UP"));
     }
 
-    @PostMapping("/login")
-    public ResponseEntity<Map<String, String>> login(@RequestBody LoginRequest request) {
-        User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
-        
-        String token = tokenProvider.generateToken(user.getId(), user.getEmail());
-        
-        return ResponseEntity.ok(Map.of("token", token));
+    @PostMapping("/sync")
+    public ResponseEntity<UserDto> syncUser(
+            @Valid @RequestBody AuthSyncRequest request,
+            HttpServletRequest httpRequest) {
+        String bearer = httpRequest.getHeader("Authorization");
+        if (!StringUtils.hasText(bearer) || !bearer.startsWith("Bearer ")) {
+            throw new UnauthorizedException("Missing authentication token");
+        }
+
+        String token = bearer.substring(7);
+        if (!tokenProvider.validateToken(token)) {
+            throw new UnauthorizedException("Invalid authentication token");
+        }
+
+        Claims claims = tokenProvider.getClaimsFromToken(token);
+        if (claims.getSubject() == null || !claims.getSubject().equals(request.getId().toString())) {
+            throw new UnauthorizedException("Token subject does not match user ID");
+        }
+
+        UserDto user = authService.syncUser(request);
+        return ResponseEntity.ok(user);
     }
 
     @GetMapping("/me")

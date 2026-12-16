@@ -57,6 +57,7 @@ public class DepartmentService {
         User head = null;
         if (request.getHeadId() != null) {
             head = userRepository.findById(request.getHeadId())
+                    .filter(u -> u.getOrganization().getId().equals(orgId))
                     .orElseThrow(() -> new ResourceNotFoundException("Department head user not found"));
         }
 
@@ -80,11 +81,17 @@ public class DepartmentService {
         Department dept = departmentRepository.findByIdAndOrganizationId(id, orgId)
                 .orElseThrow(() -> new ResourceNotFoundException("Department not found"));
 
+        if (!dept.getName().equalsIgnoreCase(request.getName())
+                && departmentRepository.existsByNameAndOrganizationId(request.getName(), orgId)) {
+            throw new BadRequestException("Department with name '" + request.getName() + "' already exists");
+        }
+
         dept.setName(request.getName());
         dept.setDescription(request.getDescription());
 
         if (request.getHeadId() != null) {
             User head = userRepository.findById(request.getHeadId())
+                    .filter(u -> u.getOrganization().getId().equals(orgId))
                     .orElseThrow(() -> new ResourceNotFoundException("Department head user not found"));
             dept.setHead(head);
         } else {

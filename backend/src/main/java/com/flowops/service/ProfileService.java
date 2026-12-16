@@ -42,7 +42,7 @@ public class ProfileService {
         return UserDto.fromEntity(user);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public UserSettingsDto getSettings(UUID userId) {
         UserSettings settings = userSettingsRepository.findByUserId(userId)
                 .orElseGet(() -> {
@@ -59,7 +59,13 @@ public class ProfileService {
         UserSettings settings = userSettingsRepository.findByUserId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Settings not found"));
 
-        if (request.getTheme() != null) settings.setTheme(request.getTheme());
+        if (request.getTheme() != null) {
+            String t = request.getTheme().trim().toLowerCase();
+            if (!t.equals("light") && !t.equals("dark")) {
+                throw new com.flowops.exception.BadRequestException("Theme must be 'light' or 'dark'");
+            }
+            settings.setTheme(t);
+        }
         if (request.getNotificationEmail() != null) settings.setNotificationEmail(request.getNotificationEmail());
         if (request.getNotificationPush() != null) settings.setNotificationPush(request.getNotificationPush());
         if (request.getNotificationTaskAssigned() != null) settings.setNotificationTaskAssigned(request.getNotificationTaskAssigned());

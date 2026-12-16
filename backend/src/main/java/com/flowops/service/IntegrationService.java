@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.flowops.dto.SlackIntegrationDto;
 import com.flowops.entity.Organization;
+import com.flowops.exception.BadRequestException;
 import com.flowops.exception.ResourceNotFoundException;
 import com.flowops.repository.OrganizationRepository;
 import com.flowops.repository.UserRepository;
@@ -57,10 +58,15 @@ public class IntegrationService {
         Organization org = organizationRepository.findById(orgId)
                 .orElseThrow(() -> new ResourceNotFoundException("Organization not found"));
 
+        String webhookUrl = request.getWebhookUrl() != null ? request.getWebhookUrl().trim() : null;
+        if (webhookUrl != null && !webhookUrl.isEmpty() && !webhookUrl.startsWith("https://hooks.slack.com/")) {
+            throw new BadRequestException("Slack webhook URL must start with https://hooks.slack.com/");
+        }
+
         Map<String, Object> settings = parseSettings(org.getSettings());
 
         Map<String, Object> slack = new HashMap<>();
-        slack.put("webhookUrl", request.getWebhookUrl());
+        slack.put("webhookUrl", webhookUrl);
         slack.put("enabled", Boolean.TRUE.equals(request.getEnabled()));
         slack.put("notifyTaskAssigned", Boolean.TRUE.equals(request.getNotifyTaskAssigned()));
         slack.put("notifyLeaveRequest", Boolean.TRUE.equals(request.getNotifyLeaveRequest()));
@@ -76,7 +82,14 @@ public class IntegrationService {
         }
 
         organizationRepository.save(org);
-        return request;
+        SlackIntegrationDto saved = new SlackIntegrationDto();
+        saved.setWebhookUrl(webhookUrl);
+        saved.setEnabled(Boolean.TRUE.equals(request.getEnabled()));
+        saved.setNotifyTaskAssigned(Boolean.TRUE.equals(request.getNotifyTaskAssigned()));
+        saved.setNotifyLeaveRequest(Boolean.TRUE.equals(request.getNotifyLeaveRequest()));
+        saved.setNotifyLeaveApproved(Boolean.TRUE.equals(request.getNotifyLeaveApproved()));
+        saved.setNotifyProjectUpdate(Boolean.TRUE.equals(request.getNotifyProjectUpdate()));
+        return saved;
     }
 
     /** Get just the Slack webhook URL for sending notifications — used by other services */

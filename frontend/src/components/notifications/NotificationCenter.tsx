@@ -78,9 +78,18 @@ export const NotificationCenter: React.FC = () => {
           // New notification arrived — ring the bell, play audio chime, and update count
           setUnreadCount(prev => prev + 1);
           ringBell();
-          // If panel is open, prepend the new notification
+          // If panel is open, prepend the new notification (normalize snake_case DB columns)
           if (isOpen) {
-            const newNotif = payload.new as Notification;
+            const raw = payload.new as any;
+            const newNotif: Notification = {
+              id: raw.id,
+              type: raw.type,
+              title: raw.title,
+              message: raw.message,
+              metadata: raw.metadata,
+              isRead: raw.isRead ?? raw.is_read ?? false,
+              createdAt: raw.createdAt ?? raw.created_at ?? new Date().toISOString(),
+            };
             setNotifications(prev => [newNotif, ...prev]);
           }
         }

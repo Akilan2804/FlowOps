@@ -1,5 +1,6 @@
 package com.flowops.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.flowops.dto.ActivityLogDto;
 import com.flowops.entity.ActivityLog;
 import com.flowops.entity.Organization;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -18,15 +20,22 @@ import java.util.stream.Collectors;
 public class ActivityLogService {
 
     private final ActivityLogRepository activityLogRepository;
+    private final ObjectMapper objectMapper;
 
     @Transactional
     public void logActivity(Organization org, User user, String entityType, UUID entityId, String action, String details) {
         String jsonDetails = "{}";
-        if (details != null) {
-            if (details.trim().startsWith("{")) {
-                jsonDetails = details;
+        if (details != null && !details.isBlank()) {
+            String trimmed = details.trim();
+            if (trimmed.startsWith("{")) {
+                try {
+                    objectMapper.readTree(trimmed);
+                    jsonDetails = trimmed;
+                } catch (Exception e) {
+                    jsonDetails = serializeMessage(details);
+                }
             } else {
-                jsonDetails = "{\"message\": \"" + details.replace("\"", "\\\"") + "\"}";
+                jsonDetails = serializeMessage(details);
             }
         }
         ActivityLog log = ActivityLog.builder()
@@ -40,9 +49,17 @@ public class ActivityLogService {
         activityLogRepository.save(log);
     }
 
+    private String serializeMessage(String message) {
+        try {
+            return objectMapper.writeValueAsString(Map.of("message", message));
+        } catch (Exception e) {
+            return "{}";
+        }
+    }
+
     @Transactional(readOnly = true)
-    public List<ActivityLogDto> getEntityActivity(String entityType, UUID entityId) {
-        return activityLogRepository.findByEntityTypeAndEntityIdOrderByCreatedAtDesc(entityType, entityId)
+    public List<ActivityLogDto> getEntityActivity(String entityType, UUID entityId, UUID orgId) {
+        return activityLogRepository.findByEntityTypeAndEntityIdAndOrganizationIdOrderByCreatedAtDesc(entityType, entityId, orgId)
                 .stream()
                 .map(ActivityLogDto::fromEntity)
                 .collect(Collectors.toList());

@@ -4,6 +4,7 @@ import com.flowops.dto.UpdateUserRequest;
 import com.flowops.dto.UserDto;
 import com.flowops.security.UserPrincipal;
 import com.flowops.service.ProfileService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -28,7 +29,7 @@ public class ProfileController {
 
     @PutMapping
     public ResponseEntity<UserDto> updateProfile(
-            @RequestBody UpdateUserRequest request,
+            @Valid @RequestBody UpdateUserRequest request,
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
         UserDto profile = profileService.updateProfile(userPrincipal.getId(), request);
         return ResponseEntity.ok(profile);

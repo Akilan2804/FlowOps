@@ -40,17 +40,20 @@ public class ProjectService {
 
     @Transactional(readOnly = true)
     public Page<ProjectDto> getProjects(UUID orgId, User currentUser, String search, int page, int size) {
-        PageRequest pageRequest = PageRequest.of(page, size, Sort.by("createdAt").descending());
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 200);
+        PageRequest pageRequest = PageRequest.of(safePage, safeSize, Sort.by("createdAt").descending());
+        String searchFilter = (search != null && !search.trim().isEmpty()) ? search.trim() : null;
 
         Page<Project> projects;
         if (currentUser.getRole() == User.Role.ADMIN) {
-            if (search != null && !search.trim().isEmpty()) {
-                projects = projectRepository.searchByOrgId(orgId, search.trim(), pageRequest);
+            if (searchFilter != null) {
+                projects = projectRepository.searchByOrgId(orgId, searchFilter, pageRequest);
             } else {
                 projects = projectRepository.findByOrganizationId(orgId, pageRequest);
             }
         } else {
-            projects = projectRepository.findByOrgIdAndUserId(orgId, currentUser.getId(), pageRequest);
+            projects = projectRepository.findByOrgIdAndUserId(orgId, currentUser.getId(), searchFilter, pageRequest);
         }
 
         return projects.map(p -> mapToDto(p));
@@ -71,6 +74,7 @@ public class ProjectService {
         User manager = null;
         if (request.getManagerId() != null) {
             manager = userRepository.findById(request.getManagerId())
+                    .filter(u -> u.getOrganization().getId().equals(orgId))
                     .orElseThrow(() -> new ResourceNotFoundException("Manager not found"));
         } else {
             manager = currentUser;
@@ -96,11 +100,13 @@ public class ProjectService {
                 .roleInProject("MANAGER")
                 .build());
 
-        // Add requested members
+        // Add requested members (deduplicated & org-scoped)
         if (request.getMemberIds() != null) {
-            for (UUID memberId : request.getMemberIds()) {
+            for (UUID memberId : new java.util.LinkedHashSet<>(request.getMemberIds())) {
                 if (!memberId.equals(manager.getId())) {
-                    User u = userRepository.findById(memberId).orElse(null);
+                    User u = userRepository.findById(memberId)
+                            .filter(usr -> usr.getOrganization().getId().equals(orgId))
+                            .orElse(null);
                     if (u != null) {
                         projectMemberRepository.save(ProjectMember.builder()
                                 .project(project)
@@ -136,6 +142,7 @@ public class ProjectService {
 
         if (request.getManagerId() != null) {
             User manager = userRepository.findById(request.getManagerId())
+                    .filter(u -> u.getOrganization().getId().equals(orgId))
                     .orElseThrow(() -> new ResourceNotFoundException("Manager not found"));
             project.setManager(manager);
         }
@@ -164,6 +171,7 @@ public class ProjectService {
         Project project = projectRepository.findByIdAndOrganizationId(projectId, orgId)
                 .orElseThrow(() -> new ResourceNotFoundException("Project not found"));
         User member = userRepository.findById(userId)
+                .filter(u -> u.getOrganization().getId().equals(orgId))
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
         if (!projectMemberRepository.existsByProjectIdAndUserId(projectId, userId)) {
@@ -184,13 +192,13 @@ public class ProjectService {
 
     @Transactional
     public void removeMember(UUID projectId, UUID userId, UUID orgId, User currentUser) {
+        Project project = projectRepository.findByIdAndOrganizationId(projectId, orgId)
+                .orElseThrow(() -> new ResourceNotFoundException("Project not found"));
+
         projectMemberRepository.deleteByProjectIdAndUserId(projectId, userId);
 
-        Project project = projectRepository.findById(projectId).orElse(null);
-        if (project != null) {
-            activityLogService.logActivity(project.getOrganization(), currentUser, "PROJECT", projectId, "MEMBER_REMOVED",
-                    "Removed user from project " + project.getName());
-        }
+        activityLogService.logActivity(project.getOrganization(), currentUser, "PROJECT", projectId, "MEMBER_REMOVED",
+                "Removed user from project " + project.getName());
     }
 
     private ProjectDto mapToDto(Project project) {

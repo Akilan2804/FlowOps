@@ -43,19 +43,14 @@ public class TaskService {
 
     @Transactional(readOnly = true)
     public Page<TaskDto> getTasks(UUID orgId, User currentUser, String search, UUID projectId, Task.TaskStatus status, int page, int size) {
-        PageRequest pageRequest = PageRequest.of(page, size, Sort.by("createdAt").descending());
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 200);
+        PageRequest pageRequest = PageRequest.of(safePage, safeSize, Sort.by("createdAt").descending());
 
-        Page<Task> tasks;
-        if (currentUser.getRole() == User.Role.EMPLOYEE) {
-            tasks = taskRepository.findByAssigneeId(currentUser.getId(), pageRequest);
-        } else {
-            if (search != null && !search.trim().isEmpty()) {
-                tasks = taskRepository.searchByOrgId(orgId, search.trim(), pageRequest);
-            } else {
-                tasks = taskRepository.findByOrganizationId(orgId, pageRequest);
-            }
-        }
+        UUID assigneeFilter = (currentUser.getRole() == User.Role.EMPLOYEE) ? currentUser.getId() : null;
+        String searchFilter = (search != null && !search.trim().isEmpty()) ? search.trim() : null;
 
+        Page<Task> tasks = taskRepository.findFiltered(orgId, assigneeFilter, projectId, status, searchFilter, pageRequest);
         return tasks.map(this::mapToDto);
     }
 
@@ -67,7 +62,9 @@ public class TaskService {
     }
 
     @Transactional(readOnly = true)
-    public List<TaskDto> getTasksByProjectId(UUID projectId) {
+    public List<TaskDto> getTasksByProjectId(UUID projectId, UUID orgId) {
+        projectRepository.findByIdAndOrganizationId(projectId, orgId)
+                .orElseThrow(() -> new ResourceNotFoundException("Project not found"));
         return taskRepository.findByProjectId(projectId)
                 .stream()
                 .map(this::mapToDto)
@@ -88,6 +85,7 @@ public class TaskService {
         User assignee = null;
         if (request.getAssigneeId() != null) {
             assignee = userRepository.findById(request.getAssigneeId())
+                    .filter(u -> u.getOrganization().getId().equals(orgId))
                     .orElseThrow(() -> new ResourceNotFoundException("Assignee not found"));
         }
 
@@ -130,6 +128,7 @@ public class TaskService {
 
         if (request.getAssigneeId() != null) {
             User newAssignee = userRepository.findById(request.getAssigneeId())
+                    .filter(u -> u.getOrganization().getId().equals(orgId))
                     .orElseThrow(() -> new ResourceNotFoundException("Assignee not found"));
             if (task.getAssignee() == null || !task.getAssignee().getId().equals(newAssignee.getId())) {
                 task.setAssignee(newAssignee);
@@ -188,7 +187,9 @@ public class TaskService {
 
     // Comments
     @Transactional(readOnly = true)
-    public List<CommentDto> getTaskComments(UUID taskId) {
+    public List<CommentDto> getTaskComments(UUID taskId, UUID orgId) {
+        taskRepository.findByIdAndOrganizationId(taskId, orgId)
+                .orElseThrow(() -> new ResourceNotFoundException("Task not found"));
         return commentRepository.findByTaskIdOrderByCreatedAtAsc(taskId)
                 .stream()
                 .map(CommentDto::fromEntity)
@@ -196,8 +197,8 @@ public class TaskService {
     }
 
     @Transactional
-    public CommentDto addComment(UUID taskId, CreateCommentRequest request, User currentUser) {
-        Task task = taskRepository.findById(taskId)
+    public CommentDto addComment(UUID taskId, CreateCommentRequest request, UUID orgId, User currentUser) {
+        Task task = taskRepository.findByIdAndOrganizationId(taskId, orgId)
                 .orElseThrow(() -> new ResourceNotFoundException("Task not found"));
 
         Comment comment = Comment.builder()
@@ -225,15 +226,21 @@ public class TaskService {
                 long completed = taskRepository.countByProjectIdAndStatus(projectId, Task.TaskStatus.COMPLETED);
                 int progress = (int) ((completed * 100) / total);
                 project.setProgress(progress);
-                if (progress == 100) project.setStatus(Project.ProjectStatus.COMPLETED);
-                projectRepository.save(project);
+                if (progress == 100) {
+                    project.setStatus(Project.ProjectStatus.COMPLETED);
+                } else if (project.getStatus() == Project.ProjectStatus.COMPLETED) {
+                    project.setStatus(Project.ProjectStatus.IN_PROGRESS);
+                }
+            } else {
+                project.setProgress(0);
             }
+            projectRepository.save(project);
         }
     }
 
     private TaskDto mapToDto(Task task) {
         long comments = commentRepository.countByTaskId(task.getId());
-        long attachments = attachmentRepository.findByTaskId(task.getId()).size();
+        long attachments = attachmentRepository.countByTaskId(task.getId());
         return TaskDto.fromEntity(task, comments, attachments);
     }
 }

@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
+import { supabase } from '../../services/supabaseClient';
 import { UserSettings } from '../../types';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
@@ -69,6 +71,7 @@ const Section: React.FC<{ title: string; subtitle?: string; icon?: React.ReactNo
 export const SettingsPage: React.FC = () => {
   const { theme, setTheme } = useTheme();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [settings, setSettingsState] = useState<UserSettings | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -86,7 +89,7 @@ export const SettingsPage: React.FC = () => {
   const [weekStart, setWeekStart] = useState(() => localStorage.getItem('fo_weekstart') || 'monday');
   const [dateFormat, setDateFormat] = useState(() => localStorage.getItem('fo_dateformat') || 'DD/MM/YYYY');
   const [soundNotif, setSoundNotif] = useState(() => localStorage.getItem('fo_sound') !== 'false');
-  const [desktopNotif, setDesktopNotif] = useState(() => Notification.permission === 'granted');
+  const [desktopNotif, setDesktopNotif] = useState(() => typeof Notification !== 'undefined' && Notification.permission === 'granted');
   const [autoRefresh, setAutoRefresh] = useState(() => localStorage.getItem('fo_autorefresh') !== 'false');
 
   const showToast = (msg: string) => {
@@ -149,6 +152,10 @@ export const SettingsPage: React.FC = () => {
   };
 
   const requestDesktopNotif = async () => {
+    if (typeof Notification === 'undefined') {
+      showToast('❌ Desktop notifications are not supported in this browser.');
+      return;
+    }
     if (Notification.permission === 'granted') {
       setDesktopNotif(false);
     } else {
@@ -158,13 +165,19 @@ export const SettingsPage: React.FC = () => {
     }
   };
 
-  const handlePasswordChange = (e: React.FormEvent) => {
+  const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newPassword || !currentPassword) return showToast('❌ Please fill in all password fields.');
     if (newPassword !== confirmPassword) return showToast('❌ New passwords do not match.');
     if (newPassword.length < 8) return showToast('❌ Password must be at least 8 characters.');
-    showToast('✅ Password updated successfully!');
-    setCurrentPassword(''); setNewPassword(''); setConfirmPassword('');
+    try {
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) throw error;
+      showToast('✅ Password updated successfully!');
+      setCurrentPassword(''); setNewPassword(''); setConfirmPassword('');
+    } catch (err: any) {
+      showToast('❌ ' + (err?.message || 'Failed to update password.'));
+    }
   };
 
   if (loading) return <Spinner size="lg" />;
@@ -347,7 +360,7 @@ export const SettingsPage: React.FC = () => {
           </div>
         </div>
         <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700">
-          <Button variant="outline" onClick={() => window.location.href = '/profile'} icon={<User className="w-4 h-4" />}>
+          <Button variant="outline" onClick={() => navigate('/profile')} icon={<User className="w-4 h-4" />}>
             Edit Full Profile
           </Button>
         </div>

@@ -74,7 +74,8 @@ public class DepartmentController {
     public ResponseEntity<Void> deleteDepartment(
             @PathVariable UUID id,
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
-        User currentUser = userRepository.findById(userPrincipal.getId()).orElseThrow();
+        User currentUser = userRepository.findById(userPrincipal.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         departmentService.deleteDepartment(id, userPrincipal.getOrgId(), currentUser);
         return ResponseEntity.noContent().build();
     }

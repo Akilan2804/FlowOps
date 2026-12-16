@@ -37,7 +37,7 @@ const createOptimisticUser = (spUser: SupabaseUser, cached?: User | null): User 
     email: spUser.email || 'user@flowops.io',
     fullName: spUser.user_metadata?.full_name || spUser.email?.split('@')[0] || 'User',
     avatarUrl: spUser.user_metadata?.avatar_url,
-    role: (spUser.user_metadata?.role as UserRole) || 'ADMIN',
+    role: (spUser.user_metadata?.role as UserRole) || 'EMPLOYEE',
     status: 'ACTIVE',
     createdAt: new Date().toISOString(),
   };
@@ -48,8 +48,6 @@ interface AuthContextType {
   supabaseUser: SupabaseUser | null;
   session: Session | null;
   loading: boolean;
-  signInWithGoogle: () => Promise<void>;
-  signInWithGithub: () => Promise<void>;
   signInWithEmail: (email: string) => Promise<void>;
   signInWithPassword: (email: string, password: string) => Promise<void>;
   signUpWithPassword: (email: string, password: string, options?: { fullName?: string; role?: UserRole }) => Promise<void>;
@@ -169,26 +167,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const signInWithGoogle = async () => {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: window.location.origin,
-      },
-    });
-    if (error) throw error;
-  };
-
-  const signInWithGithub = async () => {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'github',
-      options: {
-        redirectTo: window.location.origin,
-      },
-    });
-    if (error) throw error;
-  };
-
   const signInWithEmail = async (email: string) => {
     const { error } = await supabase.auth.signInWithOtp({
       email,
@@ -270,8 +248,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         supabaseUser,
         session,
         loading,
-        signInWithGoogle,
-        signInWithGithub,
         signInWithEmail,
         signInWithPassword,
         signUpWithPassword,
