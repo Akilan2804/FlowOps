@@ -162,6 +162,36 @@
   box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.15) !important;
 }
 
+/* Social icons */
+.auth-social-icons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 12px 0 10px;
+}
+
+.auth-social-icon {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 40px;
+  height: 40px;
+  color: #4b5563;
+  transition: all 0.25s ease;
+  background-color: #ffffff;
+  cursor: pointer;
+}
+
+.auth-social-icon:hover {
+  border-color: #e50914;
+  color: #e50914;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(229, 9, 20, 0.15);
+}
+
 /* Desktop sliding panels */
 @media (min-width: 768px) {
   .auth-form-container {
@@ -399,6 +429,17 @@
   .auth-form span {
     font-size: 11px;
     color: #6b7280;
+  }
+
+  .auth-social-icons {
+    margin: 5px 0;
+    gap: 8px;
+  }
+
+  .auth-social-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
   }
 
   .auth-input-group {
