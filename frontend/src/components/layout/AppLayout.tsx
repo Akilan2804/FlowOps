@@ -10,7 +10,7 @@ export const AppLayout: React.FC = () => {
   const [supportOpen, setSupportOpen] = useState(false);
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-[#1b1b1b] md:p-4 lg:p-6 xl:p-8 overflow-hidden font-sans text-slate-900 dark:text-slate-100 selection:bg-[#e50914] selection:text-white relative">
+    <div className="flex items-stretch md:items-center justify-center h-[100dvh] md:h-auto md:min-h-screen bg-[#fbfbfb] dark:bg-[#18181b] md:bg-[#1b1b1b] md:p-4 lg:p-6 xl:p-8 overflow-hidden font-sans text-slate-900 dark:text-slate-100 selection:bg-[#e50914] selection:text-white relative">
       
       {/* Background Mesh — desktop only */}
       <div className="hidden md:block absolute inset-0 z-0 overflow-hidden pointer-events-none">
@@ -25,7 +25,7 @@ export const AppLayout: React.FC = () => {
       */}
       <div className="
         relative z-10 w-full flex overflow-hidden
-        h-[100dvh]
+        h-full
         md:h-[calc(100vh-2rem)] lg:h-[calc(100vh-3rem)] xl:h-[calc(100vh-4rem)]
         md:max-w-[1600px] md:mx-auto
         md:bg-[#fbfbfb] md:dark:bg-[#18181b]
