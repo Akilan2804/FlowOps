@@ -37,10 +37,10 @@ export const LoginPage: React.FC = () => {
   const { signInWithPassword, signUpWithPassword, session, user } = useAuth();
   const navigate = useNavigate();
 
-  // If already logged in, redirect directly to dashboard
+  // If already logged in, redirect to post-login welcome page
   useEffect(() => {
     if (session || user) {
-      navigate('/', { replace: true });
+      navigate('/welcome', { replace: true });
     }
   }, [session, user, navigate]);
 
@@ -91,7 +91,7 @@ export const LoginPage: React.FC = () => {
       setLoading(true);
       await signInWithPassword(email, password);
       // Immediate navigate with zero delay
-      navigate('/', { replace: true });
+      navigate('/welcome', { replace: true });
     } catch (err: any) {
       const msg = err?.message || '';
       if (msg.toLowerCase().includes('failed to fetch')) {
@@ -145,7 +145,7 @@ export const LoginPage: React.FC = () => {
 
       setSuccessMessage('Account created successfully! Logging you in...');
       setTimeout(() => {
-        navigate('/');
+        navigate('/welcome', { replace: true });
       }, 800);
     } catch (err: any) {
       // If user already registered, offer immediate sign in
@@ -153,7 +153,7 @@ export const LoginPage: React.FC = () => {
         setError('This email is already registered. Attempting to sign in...');
         try {
           await signInWithPassword(email, password);
-          navigate('/');
+          navigate('/welcome', { replace: true });
           return;
         } catch {
           setIsSignUp(false);

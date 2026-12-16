@@ -8,6 +8,7 @@ import { Spinner } from '../components/ui/Spinner';
 // Lazy loaded page components for fast initial load
 const LoginPage = lazy(() => import('../pages/auth/LoginPage').then(m => ({ default: m.LoginPage })));
 const ResetPasswordPage = lazy(() => import('../pages/auth/ResetPasswordPage').then(m => ({ default: m.ResetPasswordPage })));
+const WelcomePage = lazy(() => import('../pages/welcome/WelcomePage').then(m => ({ default: m.WelcomePage })));
 const DashboardPage = lazy(() => import('../pages/dashboard/DashboardPage').then(m => ({ default: m.DashboardPage })));
 const ProjectsPage = lazy(() => import('../pages/projects/ProjectsPage').then(m => ({ default: m.ProjectsPage })));
 const ProjectDetailsPage = lazy(() => import('../pages/projects/ProjectDetailsPage').then(m => ({ default: m.ProjectDetailsPage })));
@@ -39,6 +40,7 @@ export const AppRoutes: React.FC = () => {
 
         {/* Protected Main Application Routes */}
         <Route element={<ProtectedRoute />}>
+          <Route path="/welcome" element={<WelcomePage />} />
           <Route element={<AppLayout />}>
             <Route path="/" element={<DashboardPage />} />
             <Route path="/projects" element={<ProjectsPage />} />
