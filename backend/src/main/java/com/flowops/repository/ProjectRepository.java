@@ -25,6 +25,9 @@ public interface ProjectRepository extends JpaRepository<Project, UUID> {
 
     long countByOrganizationIdAndStatus(UUID orgId, Project.ProjectStatus status);
 
+    @Query("SELECT p.status, COUNT(p) FROM Project p WHERE p.organization.id = :orgId GROUP BY p.status")
+    List<Object[]> countByStatusGrouped(@Param("orgId") UUID orgId);
+
     @Query("SELECT p FROM Project p WHERE p.organization.id = :orgId AND " +
            "LOWER(p.name) LIKE LOWER(CONCAT('%', :search, '%'))")
     Page<Project> searchByOrgId(@Param("orgId") UUID orgId, @Param("search") String search, Pageable pageable);

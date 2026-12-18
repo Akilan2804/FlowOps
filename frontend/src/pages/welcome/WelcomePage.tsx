@@ -1,16 +1,18 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { warmBackend } from '../../services/api';
 
 export const WelcomePage: React.FC = () => {
   const navigate = useNavigate();
 
+  // Warm up backend and preload Dashboard chunk while user views WelcomePage
+  useEffect(() => {
+    warmBackend();
+    import('../dashboard/DashboardPage');
+  }, []);
+
   const handleExplore = () => {
-    try {
-      sessionStorage.setItem('flowops_explored', 'true');
-    } catch {
-      // ignore
-    }
-    navigate('/', { replace: true });
+    navigate('/dashboard');
   };
 
   return (

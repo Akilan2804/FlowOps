@@ -27,7 +27,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onCloseMobile, onOpenSupport }
   };
 
   const mainNav = [
-    { label: 'Dashboard', path: '/', icon: LayoutDashboard, show: true },
+    { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard, show: true },
     { label: 'Projects', path: '/projects', icon: Briefcase, show: true },
     { label: 'My Tasks', path: '/tasks', icon: CheckSquare, show: true },
     { label: 'Timesheet', path: '/timesheet', icon: Timer, show: true },

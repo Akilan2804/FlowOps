@@ -40,9 +40,10 @@ export const AppRoutes: React.FC = () => {
 
         {/* Protected Main Application Routes */}
         <Route element={<ProtectedRoute />}>
+          <Route path="/" element={<WelcomePage />} />
           <Route path="/welcome" element={<WelcomePage />} />
           <Route element={<AppLayout />}>
-            <Route path="/" element={<DashboardPage />} />
+            <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/projects" element={<ProjectsPage />} />
             <Route path="/projects/:id" element={<ProjectDetailsPage />} />
             <Route path="/tasks" element={<TasksPage />} />

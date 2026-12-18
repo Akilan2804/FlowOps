@@ -37,11 +37,27 @@ public class AnalyticsService {
 
     @Transactional(readOnly = true)
     public DashboardStatsDto getDashboardStats(UUID orgId, User currentUser) {
-        long activeProjects = projectRepository.countByOrganizationIdAndStatus(orgId, Project.ProjectStatus.IN_PROGRESS) +
-                               projectRepository.countByOrganizationIdAndStatus(orgId, Project.ProjectStatus.PLANNING);
+        // Single GROUP BY query for project status counts + activeProjects
+        Map<Project.ProjectStatus, Long> projectStatusCounts = new HashMap<>();
+        for (Object[] row : projectRepository.countByStatusGrouped(orgId)) {
+            projectStatusCounts.put((Project.ProjectStatus) row[0], ((Number) row[1]).longValue());
+        }
+        long activeProjects = projectStatusCounts.getOrDefault(Project.ProjectStatus.IN_PROGRESS, 0L)
+                + projectStatusCounts.getOrDefault(Project.ProjectStatus.PLANNING, 0L);
+
         long totalEmployees = userRepository.countByOrganizationIdAndStatus(orgId, User.UserStatus.ACTIVE);
-        long totalTasks = taskRepository.countByOrganizationId(orgId);
-        long completedTasks = taskRepository.countByOrganizationIdAndStatus(orgId, Task.TaskStatus.COMPLETED);
+
+        // Single GROUP BY query for task status counts
+        long totalTasks = 0L;
+        long completedTasks = 0L;
+        for (Object[] row : taskRepository.countByStatusGrouped(orgId)) {
+            Task.TaskStatus st = (Task.TaskStatus) row[0];
+            long cnt = ((Number) row[1]).longValue();
+            totalTasks += cnt;
+            if (st == Task.TaskStatus.COMPLETED) {
+                completedTasks = cnt;
+            }
+        }
 
         double completionRate = totalTasks > 0 ? (completedTasks * 100.0) / totalTasks : 0.0;
 
@@ -51,13 +67,12 @@ public class AnalyticsService {
         long myPendingTasks = taskRepository.countByAssigneeIdAndStatus(currentUser.getId(), Task.TaskStatus.TODO) +
                               taskRepository.countByAssigneeIdAndStatus(currentUser.getId(), Task.TaskStatus.IN_PROGRESS);
 
-        // Project Status Distribution
+        // Project Status Distribution (reusing map)
         List<Map<String, Object>> projectDist = new ArrayList<>();
         for (Project.ProjectStatus status : Project.ProjectStatus.values()) {
-            long count = projectRepository.countByOrganizationIdAndStatus(orgId, status);
             Map<String, Object> item = new HashMap<>();
             item.put("name", status.name().replace("_", " "));
-            item.put("value", count);
+            item.put("value", projectStatusCounts.getOrDefault(status, 0L));
             projectDist.add(item);
         }
 

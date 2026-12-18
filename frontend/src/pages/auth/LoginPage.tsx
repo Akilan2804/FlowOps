@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Eye, EyeOff, X, Mail, CheckCircle } from 'lucide-react';
 import { supabase } from '../../services/supabaseClient';
+import { warmBackend } from '../../services/api';
 import { UserRole } from '../../types';
 import './LoginPage.css';
 
@@ -44,8 +45,9 @@ export const LoginPage: React.FC = () => {
     }
   }, [session, user, navigate]);
 
-  // Preload WelcomePage chunk in background while on login page for instant transition
+  // Preload WelcomePage chunk and wake backend while on login page
   useEffect(() => {
+    warmBackend();
     const timer = setTimeout(() => {
       import('../welcome/WelcomePage');
     }, 300);

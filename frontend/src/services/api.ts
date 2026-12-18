@@ -7,6 +7,24 @@ const API_BASE_URL =
     ? 'https://flowops-backend-a0bl.onrender.com/api'
     : rawApiUrl;
 
+// Keep access token in memory to avoid async storage lookups on every request
+let cachedAccessToken: string | null = null;
+supabase.auth.getSession().then(({ data: { session } }) => {
+  cachedAccessToken = session?.access_token ?? null;
+});
+supabase.auth.onAuthStateChange((_event, session) => {
+  cachedAccessToken = session?.access_token ?? null;
+});
+
+let backendWarmed = false;
+export const warmBackend = () => {
+  if (backendWarmed) return;
+  backendWarmed = true;
+  fetch(`${API_BASE_URL}/auth/health`, { method: 'GET' }).catch(() => {
+    backendWarmed = false;
+  });
+};
+
 export const api = axios.create({
   baseURL: API_BASE_URL,
   timeout: 65000,
@@ -18,9 +36,14 @@ export const api = axios.create({
 // Interceptor to attach Supabase JWT to requests
 api.interceptors.request.use(async (config) => {
   try {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (session?.access_token) {
-      config.headers.Authorization = `Bearer ${session.access_token}`;
+    if (cachedAccessToken) {
+      config.headers.Authorization = `Bearer ${cachedAccessToken}`;
+    } else {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.access_token) {
+        cachedAccessToken = session.access_token;
+        config.headers.Authorization = `Bearer ${session.access_token}`;
+      }
     }
   } catch (err) {
     console.error('Error fetching Supabase auth session token', err);

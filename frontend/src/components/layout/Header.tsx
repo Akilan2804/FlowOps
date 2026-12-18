@@ -30,7 +30,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
   }, []);
 
   const QUICK_LINKS = [
-    { label: 'Dashboard Overview', path: '/', icon: LayoutDashboard },
+    { label: 'Dashboard Overview', path: '/dashboard', icon: LayoutDashboard },
     { label: 'Projects List', path: '/projects', icon: Briefcase },
     { label: 'My Tasks & Kanban', path: '/tasks', icon: CheckSquare },
     { label: 'Employee Directory', path: '/employees', icon: Users },

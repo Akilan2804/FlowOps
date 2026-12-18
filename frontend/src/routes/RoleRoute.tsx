@@ -11,7 +11,7 @@ export const RoleRoute: React.FC<RoleRouteProps> = ({ allowedRoles }) => {
   const { user } = useAuth();
 
   if (!user || !allowedRoles.includes(user.role)) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/dashboard" replace />;
   }
 
   return <Outlet />;

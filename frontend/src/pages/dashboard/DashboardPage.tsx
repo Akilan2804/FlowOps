@@ -34,13 +34,24 @@ interface GoalItem {
 
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const GOALS_KEY = 'flowops_month_goals';
+const STATS_CACHE_KEY = 'flowops_dashboard_stats_cache';
+const TASKS_CACHE_KEY = 'flowops_recent_tasks_cache';
+
+const readCache = <T,>(key: string): T | null => {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
 
 export const DashboardPage: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [stats, setStats] = useState<DashboardStats | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [recentTasks, setRecentTasks] = useState<Task[]>([]);
+  const [stats, setStats] = useState<DashboardStats | null>(() => readCache<DashboardStats>(STATS_CACHE_KEY));
+  const [loading, setLoading] = useState(() => !readCache<DashboardStats>(STATS_CACHE_KEY));
+  const [recentTasks, setRecentTasks] = useState<Task[]>(() => readCache<Task[]>(TASKS_CACHE_KEY) || []);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Overall Info Card Options Dropdown
@@ -92,34 +103,41 @@ export const DashboardPage: React.FC = () => {
 
   const loadDashboardData = async () => {
     try {
-      setLoading(true);
+      if (!stats) setLoading(true);
       const [statsRes, tasksRes] = await Promise.all([
         api.get<DashboardStats>('/analytics/dashboard'),
         api.get<{content: Task[]}>('/tasks?size=5')
       ]);
       setStats(statsRes.data);
-      setRecentTasks(tasksRes.data.content || []);
+      const tasksList = tasksRes.data.content || [];
+      setRecentTasks(tasksList);
+      try {
+        localStorage.setItem(STATS_CACHE_KEY, JSON.stringify(statsRes.data));
+        localStorage.setItem(TASKS_CACHE_KEY, JSON.stringify(tasksList));
+      } catch {}
     } catch (e) {
-      setStats({
-        activeProjects: 0,
-        totalEmployees: 1,
-        taskCompletionRate: 0,
-        totalTasks: 0,
-        completedTasks: 0,
-        pendingApprovals: 0,
-        myPendingTasks: 0,
-        projectStatusDistribution: [],
-        taskPriorityDistribution: [],
-        monthlyCompletionTrend: [
-          { month: 'M', completed: 0, created: 0 },
-          { month: 'T', completed: 0, created: 0 },
-          { month: 'W', completed: 0, created: 0 },
-          { month: 'T', completed: 0, created: 0 },
-          { month: 'F', completed: 0, created: 0 },
-          { month: 'S', completed: 0, created: 0 },
-          { month: 'S', completed: 0, created: 0 },
-        ]
-      });
+      if (!stats) {
+        setStats({
+          activeProjects: 0,
+          totalEmployees: 1,
+          taskCompletionRate: 0,
+          totalTasks: 0,
+          completedTasks: 0,
+          pendingApprovals: 0,
+          myPendingTasks: 0,
+          projectStatusDistribution: [],
+          taskPriorityDistribution: [],
+          monthlyCompletionTrend: [
+            { month: 'M', completed: 0, created: 0 },
+            { month: 'T', completed: 0, created: 0 },
+            { month: 'W', completed: 0, created: 0 },
+            { month: 'T', completed: 0, created: 0 },
+            { month: 'F', completed: 0, created: 0 },
+            { month: 'S', completed: 0, created: 0 },
+            { month: 'S', completed: 0, created: 0 },
+          ]
+        });
+      }
     } finally {
       setLoading(false);
     }

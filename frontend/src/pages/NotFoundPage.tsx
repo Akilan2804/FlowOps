@@ -13,7 +13,7 @@ export const NotFoundPage: React.FC = () => {
       <p className="text-sm text-slate-500 dark:text-slate-400 max-w-sm mt-2 mb-6">
         The page you are looking for does not exist or has been moved.
       </p>
-      <Button icon={<Home className="w-4 h-4" />} onClick={() => navigate('/')}>
+      <Button icon={<Home className="w-4 h-4" />} onClick={() => navigate('/dashboard')}>
         Back to Dashboard
       </Button>
     </div>
