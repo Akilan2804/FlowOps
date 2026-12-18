@@ -37,12 +37,12 @@ export const WelcomePage: React.FC = () => {
           {/* Left Content */}
           <div className="lg:col-span-6 space-y-6 text-left">
             <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-[54px] leading-[1.12] tracking-tight text-slate-900">
-              Bring Yourself To <br className="hidden sm:block" />
-              The <span className="text-[#e50914]">Top</span>
+              Precision in <br className="hidden sm:block" />
+              <span className="text-[#e50914]">Every Step</span>
             </h1>
 
             <p className="text-sm sm:text-base text-slate-500 leading-relaxed max-w-md font-normal">
-              Stop looking for a secret trick and recognize that the best version of yourself should be your vision, not anybody else&apos;s
+              Elevate how your team operates. Seamless planning, effortless execution, zero noise.
             </p>
 
             <div className="pt-2">
