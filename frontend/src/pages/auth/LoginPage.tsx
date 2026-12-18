@@ -44,10 +44,10 @@ export const LoginPage: React.FC = () => {
     }
   }, [session, user, navigate]);
 
-  // Preload Dashboard chunk in background while on login page for instant transition
+  // Preload WelcomePage chunk in background while on login page for instant transition
   useEffect(() => {
     const timer = setTimeout(() => {
-      import('../dashboard/DashboardPage');
+      import('../welcome/WelcomePage');
     }, 300);
     return () => clearTimeout(timer);
   }, []);

@@ -252,6 +252,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const signOut = async () => {
+    try {
+      sessionStorage.removeItem('flowops_explored');
+    } catch {
+      // ignore
+    }
     setCachedUser(null);
     setUser(null);
     setSession(null);

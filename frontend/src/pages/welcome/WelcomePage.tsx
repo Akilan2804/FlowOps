@@ -4,6 +4,15 @@ import { useNavigate } from 'react-router-dom';
 export const WelcomePage: React.FC = () => {
   const navigate = useNavigate();
 
+  const handleExplore = () => {
+    try {
+      sessionStorage.setItem('flowops_explored', 'true');
+    } catch {
+      // ignore
+    }
+    navigate('/', { replace: true });
+  };
+
   return (
     <div className="min-h-[100dvh] bg-white text-slate-900 flex flex-col justify-between overflow-x-hidden">
       {/* Minimal Top Bar — Only FlowOps Title */}
@@ -37,7 +46,7 @@ export const WelcomePage: React.FC = () => {
             <div className="pt-2">
               <button
                 type="button"
-                onClick={() => navigate('/')}
+                onClick={handleExplore}
                 className="inline-flex items-center justify-center px-10 py-3.5 rounded-full bg-[#e50914] hover:bg-[#c50711] text-white text-sm font-semibold tracking-wide shadow-lg shadow-[#e50914]/25 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
               >
                 Explore
